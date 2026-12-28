@@ -561,16 +561,34 @@
       </div>
     </div>
 
-    <!-- Sheet: Cloud Status (No Login Required) -->
+    <!-- Sheet: Cloud Status & Auth -->
     <div id="cloudSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('cloudSheet')">
       <div class="sheet-panel space-y-3">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Sinkronisasi Cloud Supabase</h3>
-            <p class="text-[11px] text-slate-500">Mode bersama tanpa login (langsung sync)</p>
+            <h3 class="text-sm font-bold text-slate-900">Akun &amp; Sinkronisasi Supabase</h3>
+            <p class="text-[11px] text-slate-500" id="authUserEmail">Belum login</p>
           </div>
           <button onclick="closeSheet('cloudSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
+        </div>
+
+        <div id="authLoginBox" class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-3.5 space-y-2">
+          <div class="text-xs font-bold text-slate-800">Login Akun Supabase</div>
+          <input id="authEmail" type="email" placeholder="Email akun" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+          <input id="authPassword" type="password" placeholder="Password" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+          <div class="flex gap-2 pt-0.5">
+            <button onclick="signInEmail()" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Masuk</button>
+            <button onclick="signUpEmail()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">Daftar</button>
+          </div>
+        </div>
+
+        <div id="authSessionBox" class="hidden rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3 flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold text-emerald-700">Masuk sebagai</div>
+            <div id="authSessionEmail" class="text-xs font-bold text-emerald-950 truncate">-</div>
+          </div>
+          <button onclick="signOutEmail()" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-rose-600 text-xs font-bold shrink-0">Keluar</button>
         </div>
 
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
@@ -629,6 +647,7 @@
     let editingBudgetCat = null;
     let mainChart = null;
     let sbClient = null;
+    let currentUser = null;
     let lastSyncText = '-';
 
     let activeDebtId = null;
@@ -698,15 +717,86 @@
       return { ...DEFAULT_SUPABASE_CONFIG };
     }
 
+    function updateAuthUI() {
+      const loginBox = document.getElementById('authLoginBox');
+      const sessionBox = document.getElementById('authSessionBox');
+      const emailHeader = document.getElementById('authUserEmail');
+      const emailSession = document.getElementById('authSessionEmail');
+      const syncLabel = document.getElementById('syncLabel');
+
+      if (currentUser && currentUser.email) {
+        loginBox.classList.add('hidden');
+        sessionBox.classList.remove('hidden');
+        emailHeader.textContent = currentUser.email;
+        emailSession.textContent = currentUser.email;
+      } else {
+        loginBox.classList.remove('hidden');
+        sessionBox.classList.add('hidden');
+        emailHeader.textContent = 'Belum login (mode lokal / publik)';
+        if (syncLabel && syncLabel.textContent === 'Menghubungkan...') syncLabel.textContent = 'Perlu Login';
+      }
+    }
+
+    async function signInEmail() {
+      if (!sbClient) return;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!email || !password) return showToast('Masukkan email & password');
+      setCloudStatus('syncing', 'Sedang masuk...');
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        setCloudStatus('offline', 'Login gagal: ' + error.message);
+        return showToast('Login gagal');
+      }
+      currentUser = data.user || null;
+      updateAuthUI();
+      showToast('Berhasil login');
+      await syncFromCloud(true);
+    }
+
+    async function signUpEmail() {
+      if (!sbClient) return;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!email || !password) return showToast('Masukkan email & password');
+      setCloudStatus('syncing', 'Mendaftarkan akun...');
+      const { data, error } = await sbClient.auth.signUp({ email, password });
+      if (error) {
+        setCloudStatus('offline', 'Daftar gagal: ' + error.message);
+        return showToast('Daftar gagal');
+      }
+      currentUser = data.user || null;
+      updateAuthUI();
+      showToast('Akun terdaftar. Cek email jika perlu verifikasi.');
+    }
+
+    async function signOutEmail() {
+      if (!sbClient) return;
+      await sbClient.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      setCloudStatus('offline', 'Sudah keluar dari akun.');
+      showToast('Berhasil keluar');
+    }
+
     function initSupabase() {
       const cfg = getCloudConfig();
       document.getElementById('overrideUrl').value = cfg.url;
       document.getElementById('overrideKey').value = cfg.key;
       try {
         sbClient = window.supabase.createClient(cfg.url, cfg.key, {
-          auth: { persistSession: false, autoRefreshToken: false }
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
         });
-        syncFromCloud(false);
+        sbClient.auth.onAuthStateChange(async (_event, session) => {
+          currentUser = session ? session.user : null;
+          updateAuthUI();
+          if (currentUser) await syncFromCloud(false);
+        });
+        sbClient.auth.getSession().then(async ({ data }) => {
+          currentUser = data && data.session ? data.session.user : null;
+          updateAuthUI();
+          await syncFromCloud(false);
+        });
       } catch (e) {
         setCloudStatus('offline', 'Gagal inisialisasi Supabase');
       }
@@ -790,6 +880,10 @@
         }
         if (state.budgets.length) {
           const { error } = await sbClient.from('ij12_budgets').upsert(state.budgets);
+          if (error) throw error;
+        }
+        if (state.debts.length) {
+          const { error } = await sbClient.from('ij12_debts').upsert(state.debts);
           if (error) throw error;
         }
         lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
