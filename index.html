@@ -149,8 +149,8 @@
       <section id="tab-home" class="space-y-4">
         <!-- Hero Wallet Card -->
         <div class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white shadow-lg relative overflow-hidden">
-          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-indigo-500/20 blur-xl"></div>
-          <div class="flex items-center justify-between">
+          <div class="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-indigo-500/20 blur-xl"></div>
+          <div class="relative z-10 flex items-center justify-between">
             <span class="text-[11px] font-medium text-slate-300">Sisa Saldo Bulan Ini</span>
             <div class="flex items-center gap-1.5">
             <span class="text-[10px] font-semibold bg-white/10 px-2 py-0.5 rounded-full" id="heroPeriodLabel">Des 2026</span>
@@ -861,7 +861,12 @@
         if (manual) showToast('Berhasil tarik data dari cloud');
       } catch (err) {
         console.warn('Supabase sync error:', err);
-        setCloudStatus('offline', 'Gagal akses cloud: ' + (err.message || 'Pastikan policy SQL sudah dijalankan'));
+        const errMsg = err.message || 'Pastikan policy SQL sudah dijalankan';
+        if (errMsg.toLowerCase().includes('permission denied') && !currentUser) {
+          setCloudStatus('offline', 'Silakan login terlebih dahulu, atau cek GRANT/RLS tabel Supabase.');
+        } else {
+          setCloudStatus('offline', 'Gagal akses cloud: ' + errMsg);
+        }
         if (manual) showToast('Gagal sync cloud (cek policy RLS)');
       }
     }
