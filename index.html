@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>IJ12 Wallet — Manajemen Keuangan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -10,12 +10,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #0f172a;
       margin: 0;
       padding: 0;
-      min-height: 100vh;
+      height: 100vh;
+      height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -25,7 +30,8 @@
       width: 100%;
       max-width: 412px;
       height: 100vh;
-      max-height: 890px;
+      height: 100dvh;
+      max-height: none;
       background: #f8fafc;
       position: relative;
       display: flex;
@@ -138,7 +144,7 @@
     </header>
 
     <!-- Scrollable Main Content -->
-    <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-24 space-y-4">
+    <main class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 space-y-4">
       <!-- TAB: BERANDA -->
       <section id="tab-home" class="space-y-4">
         <!-- Hero Wallet Card -->
@@ -237,7 +243,7 @@
     </main>
 
     <!-- Bottom Navigation Bar + Center FAB -->
-    <nav class="bg-white border-t border-slate-100 h-16 px-2 flex items-center justify-around shrink-0 z-30">
+    <nav class="bg-white border-t border-slate-100 px-2 flex items-center justify-around shrink-0 z-30" style="min-height: 4rem; padding-bottom: env(safe-area-inset-bottom, 0px);">
       <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 text-indigo-600 w-14">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="text-[10px] font-semibold">Beranda</span>
