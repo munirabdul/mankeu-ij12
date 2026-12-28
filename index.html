@@ -86,6 +86,19 @@
       border: 4px solid #ffffff;
     }
     .fab-btn:active { transform: translateY(-14px) scale(0.95); }
+    .offline-lock {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .offline-lock.active { display: flex; }
   </style>
 </head>
 <body>
@@ -130,9 +143,9 @@
             <option value="2027">2027</option>
           </select>
         </div>
-        <button onclick="openCloudSheet()" title="Cloud Supabase" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
+        <button onclick="checkConnection(true)" title="Cek Koneksi" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
           <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
         </button>
         <button onclick="exportCSV()" title="Export CSV" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
@@ -294,6 +307,25 @@
         <span class="text-[10px] font-semibold">Anggaran</span>
       </button>
     </nav>
+
+    <!-- Offline Lock Overlay -->
+    <div id="offlineLock" class="offline-lock" aria-live="assertive">
+      <div class="w-full max-w-xs rounded-3xl bg-white text-slate-900 p-6 shadow-2xl space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M5.636 5.636l12.728 12.728M12 3a9 9 0 100 18 9 9 0 000-18z"/>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-sm font-extrabold text-slate-900">Aplikasi Dikunci</h2>
+          <p class="text-xs font-medium text-rose-600">Tidak ada jaringan, Anda tidak bisa melakukan aktivitas.</p>
+          <p id="offlineReason" class="text-[11px] text-slate-500 pt-1">Hubungkan internet untuk mengakses data Supabase.</p>
+        </div>
+        <button type="button" onclick="checkConnection(true)" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+          Coba Hubungkan Kembali
+        </button>
+      </div>
+    </div>
 
     <!-- Toast -->
     <div id="toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
@@ -561,34 +593,16 @@
       </div>
     </div>
 
-    <!-- Sheet: Cloud Status & Auth -->
+    <!-- Sheet: Status Koneksi Supabase -->
     <div id="cloudSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('cloudSheet')">
       <div class="sheet-panel space-y-3">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Akun &amp; Sinkronisasi Supabase</h3>
-            <p class="text-[11px] text-slate-500" id="authUserEmail">Belum login</p>
+            <h3 class="text-sm font-bold text-slate-900">Mode Online Supabase</h3>
+            <p class="text-[11px] text-slate-500">Tanpa login &bull; Langsung baca/tulis cloud</p>
           </div>
           <button onclick="closeSheet('cloudSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
-        </div>
-
-        <div id="authLoginBox" class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-3.5 space-y-2">
-          <div class="text-xs font-bold text-slate-800">Login Akun Supabase</div>
-          <input id="authEmail" type="email" placeholder="Email akun" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
-          <input id="authPassword" type="password" placeholder="Password" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
-          <div class="flex gap-2 pt-0.5">
-            <button onclick="signInEmail()" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Masuk</button>
-            <button onclick="signUpEmail()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">Daftar</button>
-          </div>
-        </div>
-
-        <div id="authSessionBox" class="hidden rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3 flex items-center justify-between">
-          <div class="min-w-0">
-            <div class="text-[10px] font-semibold text-emerald-700">Masuk sebagai</div>
-            <div id="authSessionEmail" class="text-xs font-bold text-emerald-950 truncate">-</div>
-          </div>
-          <button onclick="signOutEmail()" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-rose-600 text-xs font-bold shrink-0">Keluar</button>
         </div>
 
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
@@ -596,14 +610,11 @@
             <span class="text-xs font-bold text-slate-700">Status Koneksi</span>
             <span id="cloudBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Menunggu</span>
           </div>
-          <div id="cloudMsg" class="text-[11px] text-slate-600">Menghubungkan ke Supabase...</div>
-          <div id="cloudLastSync" class="text-[10px] text-slate-400">Sync terakhir: -</div>
+          <div id="cloudMsg" class="text-[11px] text-slate-600">Memeriksa koneksi Supabase...</div>
+          <div id="cloudLastSync" class="text-[10px] text-slate-400">Update terakhir: -</div>
         </div>
 
-        <div class="flex gap-2">
-          <button onclick="syncFromCloud(true)" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Tarik Data Cloud</button>
-          <button onclick="pushAllToCloud()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Kirim Lokal ke Cloud</button>
-        </div>
+        <button onclick="checkConnection(true)" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Muat Ulang Data Cloud</button>
 
         <details class="pt-1">
           <summary class="text-[11px] font-semibold text-slate-500 cursor-pointer">Override URL / Key (Opsional)</summary>
@@ -626,7 +637,6 @@
       key: 'sb_publishable_HVGaY6aiR4pKRt90IcogsQ_OCoqE-g5'
     };
 
-    const STORAGE_KEY = 'ij12_wallet_v2';
     const CONFIG_KEY = 'ij12_supabase_cfg';
 
     const DEFAULT_BUDGETS = [
@@ -647,7 +657,7 @@
     let editingBudgetCat = null;
     let mainChart = null;
     let sbClient = null;
-    let currentUser = null;
+    let isOnlineReady = false;
     let lastSyncText = '-';
 
     let activeDebtId = null;
@@ -671,39 +681,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
-    }
-
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-          state.bills = Array.isArray(parsed.bills) ? parsed.bills : [];
-          state.budgets = Array.isArray(parsed.budgets) && parsed.budgets.length ? parsed.budgets : [...DEFAULT_BUDGETS];
-          state.debts = Array.isArray(parsed.debts) ? parsed.debts : [];
-        } else {
-          // Seed initial sample data only if completely empty
-          const pk = getPeriodKey();
-          state.transactions = [
-            { id: 'tx_demo_1', month: pk, type: 'income', title: 'Gaji Bulanan', category: 'Gaji', amount: 12000000, date: `${pk}-01` },
-            { id: 'tx_demo_2', month: pk, type: 'expense', title: 'Belanja Sembako', category: 'Kebutuhan Pokok', amount: 2090000, date: `${pk}-05` },
-            { id: 'tx_demo_3', month: pk, type: 'expense', title: 'BBM & Tol', category: 'Transportasi', amount: 520000, date: `${pk}-08` }
-          ];
-          state.bills = [
-            { id: 'bill_demo_1', month: pk, title: 'Listrik PLN', category: 'Tagihan & Utilitas', amount: 425000, due_day: 20, paid: true },
-            { id: 'bill_demo_2', month: pk, title: 'Internet Rumah', category: 'Tagihan & Utilitas', amount: 350000, due_day: 25, paid: false }
-          ];
-          saveLocal();
-        }
-      } catch (e) {
-        console.warn('loadLocal error', e);
-      }
-    }
-
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
     function getCloudConfig() {
@@ -717,66 +695,25 @@
       return { ...DEFAULT_SUPABASE_CONFIG };
     }
 
-    function updateAuthUI() {
-      const loginBox = document.getElementById('authLoginBox');
-      const sessionBox = document.getElementById('authSessionBox');
-      const emailHeader = document.getElementById('authUserEmail');
-      const emailSession = document.getElementById('authSessionEmail');
-      const syncLabel = document.getElementById('syncLabel');
-
-      if (currentUser && currentUser.email) {
-        loginBox.classList.add('hidden');
-        sessionBox.classList.remove('hidden');
-        emailHeader.textContent = currentUser.email;
-        emailSession.textContent = currentUser.email;
-      } else {
-        loginBox.classList.remove('hidden');
-        sessionBox.classList.add('hidden');
-        emailHeader.textContent = 'Belum login (mode lokal / publik)';
-        if (syncLabel && syncLabel.textContent === 'Menghubungkan...') syncLabel.textContent = 'Perlu Login';
+    function setOfflineLock(locked, reason = 'Hubungkan internet untuk mengakses data Supabase.') {
+      isOnlineReady = !locked;
+      const lockEl = document.getElementById('offlineLock');
+      const reasonEl = document.getElementById('offlineReason');
+      if (reasonEl) reasonEl.textContent = reason;
+      if (lockEl) lockEl.classList.toggle('active', locked);
+      if (locked) {
+        ['actionSheet', 'txSheet', 'billSheet', 'budgetSheet', 'debtSheet', 'debtDetailSheet', 'dailyCalcSheet'].forEach(closeSheet);
+        setCloudStatus('offline', 'Tidak ada jaringan, Anda tidak bisa melakukan aktivitas.');
+        showToast('Tidak ada jaringan, Anda tidak bisa melakukan aktivitas');
       }
     }
 
-    async function signInEmail() {
-      if (!sbClient) return;
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      if (!email || !password) return showToast('Masukkan email & password');
-      setCloudStatus('syncing', 'Sedang masuk...');
-      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        setCloudStatus('offline', 'Login gagal: ' + error.message);
-        return showToast('Login gagal');
+    function ensureOnline() {
+      if (!navigator.onLine || !isOnlineReady || !sbClient) {
+        setOfflineLock(true);
+        return false;
       }
-      currentUser = data.user || null;
-      updateAuthUI();
-      showToast('Berhasil login');
-      await syncFromCloud(true);
-    }
-
-    async function signUpEmail() {
-      if (!sbClient) return;
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      if (!email || !password) return showToast('Masukkan email & password');
-      setCloudStatus('syncing', 'Mendaftarkan akun...');
-      const { data, error } = await sbClient.auth.signUp({ email, password });
-      if (error) {
-        setCloudStatus('offline', 'Daftar gagal: ' + error.message);
-        return showToast('Daftar gagal');
-      }
-      currentUser = data.user || null;
-      updateAuthUI();
-      showToast('Akun terdaftar. Cek email jika perlu verifikasi.');
-    }
-
-    async function signOutEmail() {
-      if (!sbClient) return;
-      await sbClient.auth.signOut();
-      currentUser = null;
-      updateAuthUI();
-      setCloudStatus('offline', 'Sudah keluar dari akun.');
-      showToast('Berhasil keluar');
+      return true;
     }
 
     function initSupabase() {
@@ -785,20 +722,11 @@
       document.getElementById('overrideKey').value = cfg.key;
       try {
         sbClient = window.supabase.createClient(cfg.url, cfg.key, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        });
-        sbClient.auth.onAuthStateChange(async (_event, session) => {
-          currentUser = session ? session.user : null;
-          updateAuthUI();
-          if (currentUser) await syncFromCloud(false);
-        });
-        sbClient.auth.getSession().then(async ({ data }) => {
-          currentUser = data && data.session ? data.session.user : null;
-          updateAuthUI();
-          await syncFromCloud(false);
+          auth: { persistSession: false, autoRefreshToken: false }
         });
       } catch (e) {
-        setCloudStatus('offline', 'Gagal inisialisasi Supabase');
+        sbClient = null;
+        setOfflineLock(true, 'Gagal inisialisasi klien Supabase.');
       }
     }
 
@@ -811,92 +739,68 @@
 
       if (mode === 'online') {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        label.textContent = 'Cloud Aktif';
+        label.textContent = 'Online';
         badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
         badge.textContent = 'Terhubung';
       } else if (mode === 'syncing') {
         dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
-        label.textContent = 'Sync...';
+        label.textContent = 'Memuat...';
         badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
-        badge.textContent = 'Menyinkronkan';
+        badge.textContent = 'Memuat';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Cache Lokal';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-        badge.textContent = 'Offline / Cek RLS';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        label.textContent = 'Offline';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        badge.textContent = 'Terkunci';
       }
       msgEl.textContent = msg;
-      lastEl.textContent = 'Sync terakhir: ' + lastSyncText;
+      lastEl.textContent = 'Update terakhir: ' + lastSyncText;
     }
 
-    async function syncFromCloud(manual = false) {
-      if (!sbClient) return;
-      setCloudStatus('syncing', 'Mengambil data dari Supabase...');
+    async function fetchAllFromCloud() {
+      if (!navigator.onLine || !sbClient) {
+        setOfflineLock(true, 'Tidak ada jaringan, Anda tidak bisa melakukan aktivitas.');
+        return false;
+      }
+      setCloudStatus('syncing', 'Mengambil data langsung dari Supabase...');
       try {
-        const [txRes, billRes, budRes] = await Promise.all([
+        const [txRes, billRes, budRes, debtRes] = await Promise.all([
           sbClient.from('ij12_transactions').select('*').order('date', { ascending: false }),
           sbClient.from('ij12_bills').select('*').order('due_day', { ascending: true }),
-          sbClient.from('ij12_budgets').select('*')
+          sbClient.from('ij12_budgets').select('*'),
+          sbClient.from('ij12_debts').select('*').order('created_at', { ascending: false })
         ]);
         if (txRes.error) throw txRes.error;
         if (billRes.error) throw billRes.error;
         if (budRes.error) throw budRes.error;
+        if (debtRes.error) throw debtRes.error;
 
         state.transactions = txRes.data || [];
         state.bills = billRes.data || [];
-        if (budRes.data && budRes.data.length > 0) {
-          state.budgets = budRes.data;
-        }
-        const debtRes = await sbClient.from('ij12_debts').select('*').order('created_at', { ascending: false });
-        if (!debtRes.error && Array.isArray(debtRes.data)) {
-          state.debts = debtRes.data.map(d => ({
-            ...d,
-            payments: Array.isArray(d.payments) ? d.payments : []
-          }));
-        }
-        saveLocal();
-        renderAll();
+        state.budgets = (budRes.data && budRes.data.length > 0) ? budRes.data : [...DEFAULT_BUDGETS];
+        state.debts = (debtRes.data || []).map(d => ({
+          ...d,
+          payments: Array.isArray(d.payments) ? d.payments : []
+        }));
+
         lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        if (manual) showToast('Berhasil tarik data dari cloud');
+        setOfflineLock(false);
+        setCloudStatus('online', 'Terhubung langsung ke Supabase.');
+        renderAll();
+        return true;
       } catch (err) {
-        console.warn('Supabase sync error:', err);
-        const errMsg = err.message || 'Pastikan policy SQL sudah dijalankan';
-        if (errMsg.toLowerCase().includes('permission denied') && !currentUser) {
-          setCloudStatus('offline', 'Silakan login terlebih dahulu, atau cek GRANT/RLS tabel Supabase.');
-        } else {
-          setCloudStatus('offline', 'Gagal akses cloud: ' + errMsg);
-        }
-        if (manual) showToast('Gagal sync cloud (cek policy RLS)');
+        console.warn('Supabase fetch error:', err);
+        const detail = err && err.message ? err.message : 'Gagal mengakses tabel Supabase';
+        setOfflineLock(true, 'Akses Supabase gagal: ' + detail);
+        return false;
       }
     }
 
-    async function pushAllToCloud() {
-      if (!sbClient) return;
-      setCloudStatus('syncing', 'Mengirim data lokal ke Supabase...');
-      try {
-        if (state.transactions.length) {
-          const { error } = await sbClient.from('ij12_transactions').upsert(state.transactions);
-          if (error) throw error;
-        }
-        if (state.bills.length) {
-          const { error } = await sbClient.from('ij12_bills').upsert(state.bills);
-          if (error) throw error;
-        }
-        if (state.budgets.length) {
-          const { error } = await sbClient.from('ij12_budgets').upsert(state.budgets);
-          if (error) throw error;
-        }
-        if (state.debts.length) {
-          const { error } = await sbClient.from('ij12_debts').upsert(state.debts);
-          if (error) throw error;
-        }
-        lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        setCloudStatus('online', 'Semua data lokal berhasil dikirim ke cloud.');
-        showToast('Data lokal terkirim ke cloud');
-      } catch (err) {
-        setCloudStatus('offline', 'Gagal kirim: ' + (err.message || 'Cek koneksi/policy'));
-        showToast('Gagal kirim ke cloud');
+    async function checkConnection(showFeedback = false) {
+      initSupabase();
+      const ok = await fetchAllFromCloud();
+      if (showFeedback) {
+        showToast(ok ? 'Terhubung ke Supabase' : 'Tidak ada jaringan, Anda tidak bisa melakukan aktivitas');
       }
     }
 
@@ -905,18 +809,17 @@
       const key = document.getElementById('overrideKey').value.trim();
       if (!url || !key) return showToast('URL dan Key wajib diisi');
       localStorage.setItem(CONFIG_KEY, JSON.stringify({ url, key }));
-      initSupabase();
-      showToast('Konfigurasi diperbarui');
+      checkConnection(true);
     }
 
     function resetCloudConfig() {
       localStorage.removeItem(CONFIG_KEY);
-      initSupabase();
-      showToast('Kembali ke konfigurasi default');
+      checkConnection(true);
     }
 
     // Navigation & Sheets
     function switchTab(tab) {
+      if (!ensureOnline()) return;
       ['home', 'tx', 'bills', 'budget'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
@@ -928,12 +831,16 @@
       if (tab === 'home') renderChart();
     }
 
-    function openSheet(id) { document.getElementById(id).classList.add('open'); }
+    function openSheet(id) {
+      if (id !== 'cloudSheet' && !ensureOnline()) return;
+      document.getElementById(id).classList.add('open');
+    }
     function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
     function openActionSheet() { openSheet('actionSheet'); }
     function openCloudSheet() { openSheet('cloudSheet'); }
 
     function changePeriod() {
+      if (!ensureOnline()) return;
       currentMonth = document.getElementById('monthSelect').value;
       currentYear = document.getElementById('yearSelect').value;
       renderAll();
@@ -1128,7 +1035,7 @@
       }
     }
 
-    // CRUD Transactions
+    // CRUD Transactions (langsung Supabase)
     function setTxType(t) {
       currentTxType = t;
       document.getElementById('typeExpenseBtn').className = t === 'expense' ? 'py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700' : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
@@ -1136,6 +1043,7 @@
     }
 
     function openTxSheet(id = null) {
+      if (!ensureOnline()) return;
       document.getElementById('txId').value = id || '';
       const delBtn = document.getElementById('txDeleteBtn');
       if (id) {
@@ -1161,6 +1069,7 @@
     }
 
     async function saveTx() {
+      if (!ensureOnline()) return;
       const id = document.getElementById('txId').value || 'tx_' + Date.now();
       const title = document.getElementById('txTitle').value.trim();
       const amount = parseInt(document.getElementById('txAmount').value, 10) || 0;
@@ -1169,36 +1078,34 @@
       if (!title || amount <= 0) return showToast('Lengkapi judul & nominal');
 
       const record = { id, month: date.slice(0, 7), type: currentTxType, title, category, amount, date, updated_at: new Date().toISOString() };
-      const idx = state.transactions.findIndex(t => t.id === id);
-      if (idx >= 0) state.transactions[idx] = record;
-      else state.transactions.unshift(record);
-      saveLocal();
-      renderAll();
+      setCloudStatus('syncing', 'Menyimpan transaksi ke Supabase...');
+      const { error } = await sbClient.from('ij12_transactions').upsert(record);
+      if (error) {
+        setOfflineLock(true, 'Gagal menyimpan transaksi: ' + error.message);
+        return;
+      }
       closeSheet('txSheet');
       showToast('Transaksi tersimpan');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_transactions').upsert(record);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        }
-      }
+      await fetchAllFromCloud();
     }
 
     async function deleteCurrentTx() {
+      if (!ensureOnline()) return;
       const id = document.getElementById('txId').value;
       if (!id) return;
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveLocal();
-      renderAll();
+      const { error } = await sbClient.from('ij12_transactions').delete().eq('id', id);
+      if (error) {
+        setOfflineLock(true, 'Gagal menghapus transaksi: ' + error.message);
+        return;
+      }
       closeSheet('txSheet');
       showToast('Transaksi dihapus');
-      if (sbClient) await sbClient.from('ij12_transactions').delete().eq('id', id);
+      await fetchAllFromCloud();
     }
 
-    // CRUD Bills
+    // CRUD Bills (langsung Supabase)
     function openBillSheet(id = null) {
+      if (!ensureOnline()) return;
       document.getElementById('billId').value = id || '';
       const delBtn = document.getElementById('billDeleteBtn');
       if (id) {
@@ -1222,6 +1129,7 @@
     }
 
     async function saveBill() {
+      if (!ensureOnline()) return;
       const id = document.getElementById('billId').value || 'bill_' + Date.now();
       const title = document.getElementById('billTitle').value.trim();
       const amount = parseInt(document.getElementById('billAmount').value, 10) || 0;
@@ -1231,47 +1139,47 @@
 
       const existing = state.bills.find(x => x.id === id);
       const record = { id, month: getPeriodKey(), title, category, amount, due_day, paid: existing ? existing.paid : false, updated_at: new Date().toISOString() };
-      const idx = state.bills.findIndex(x => x.id === id);
-      if (idx >= 0) state.bills[idx] = record;
-      else state.bills.push(record);
-      saveLocal();
-      renderAll();
+      const { error } = await sbClient.from('ij12_bills').upsert(record);
+      if (error) {
+        setOfflineLock(true, 'Gagal menyimpan tagihan: ' + error.message);
+        return;
+      }
       closeSheet('billSheet');
       showToast('Tagihan tersimpan');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_bills').upsert(record);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        }
-      }
+      await fetchAllFromCloud();
     }
 
     async function toggleBillPaid(id) {
+      if (!ensureOnline()) return;
       const b = state.bills.find(x => x.id === id);
       if (!b) return;
-      b.paid = !b.paid;
-      b.updated_at = new Date().toISOString();
-      saveLocal();
-      renderAll();
-      showToast(b.paid ? 'Ditandai Lunas' : 'Ditandai Belum Lunas');
-      if (sbClient) await sbClient.from('ij12_bills').upsert(b);
+      const updated = { ...b, paid: !b.paid, updated_at: new Date().toISOString() };
+      const { error } = await sbClient.from('ij12_bills').upsert(updated);
+      if (error) {
+        setOfflineLock(true, 'Gagal update status tagihan: ' + error.message);
+        return;
+      }
+      showToast(updated.paid ? 'Ditandai Lunas' : 'Ditandai Belum Lunas');
+      await fetchAllFromCloud();
     }
 
     async function deleteCurrentBill() {
+      if (!ensureOnline()) return;
       const id = document.getElementById('billId').value;
       if (!id) return;
-      state.bills = state.bills.filter(x => x.id !== id);
-      saveLocal();
-      renderAll();
+      const { error } = await sbClient.from('ij12_bills').delete().eq('id', id);
+      if (error) {
+        setOfflineLock(true, 'Gagal menghapus tagihan: ' + error.message);
+        return;
+      }
       closeSheet('billSheet');
       showToast('Tagihan dihapus');
-      if (sbClient) await sbClient.from('ij12_bills').delete().eq('id', id);
+      await fetchAllFromCloud();
     }
 
-    // Edit Budget
+    // Edit Budget (langsung Supabase)
     function openBudgetSheet(id) {
+      if (!ensureOnline()) return;
       const b = state.budgets.find(x => x.id === id);
       if (!b) return;
       editingBudgetCat = b;
@@ -1281,18 +1189,20 @@
     }
 
     async function saveBudget() {
-      if (!editingBudgetCat) return;
+      if (!ensureOnline() || !editingBudgetCat) return;
       const val = Math.max(0, parseInt(document.getElementById('budgetLimitInput').value, 10) || 0);
-      editingBudgetCat.limit_amount = val;
-      editingBudgetCat.updated_at = new Date().toISOString();
-      saveLocal();
-      renderAll();
+      const updated = { ...editingBudgetCat, limit_amount: val, updated_at: new Date().toISOString() };
+      const { error } = await sbClient.from('ij12_budgets').upsert(updated);
+      if (error) {
+        setOfflineLock(true, 'Gagal menyimpan budget: ' + error.message);
+        return;
+      }
       closeSheet('budgetSheet');
       showToast('Batas budget diperbarui');
-      if (sbClient) await sbClient.from('ij12_budgets').upsert(editingBudgetCat);
+      await fetchAllFromCloud();
     }
 
-    // Debt CRUD & Payment History
+    // Debt CRUD & Payment History (langsung Supabase)
     function getDebtPaidTotal(debt) {
       const payments = Array.isArray(debt.payments) ? debt.payments : [];
       return payments.reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -1344,6 +1254,7 @@
     }
 
     function openDebtSheet(id = null) {
+      if (!ensureOnline()) return;
       document.getElementById('debtId').value = id || '';
       const delBtn = document.getElementById('debtDeleteBtn');
       if (id) {
@@ -1367,6 +1278,7 @@
     }
 
     async function saveDebt() {
+      if (!ensureOnline()) return;
       const id = document.getElementById('debtId').value || 'debt_' + Date.now();
       const title = document.getElementById('debtTitle').value.trim();
       const total_amount = parseInt(document.getElementById('debtTotal').value, 10) || 0;
@@ -1386,39 +1298,35 @@
         updated_at: new Date().toISOString()
       };
 
-      const idx = state.debts.findIndex(x => x.id === id);
-      if (idx >= 0) state.debts[idx] = record;
-      else state.debts.unshift(record);
-
-      saveLocal();
-      renderDebtList();
+      const { error } = await sbClient.from('ij12_debts').upsert(record);
+      if (error) {
+        setOfflineLock(true, 'Gagal menyimpan hutang: ' + error.message);
+        return;
+      }
       closeSheet('debtSheet');
       showToast('Catatan hutang tersimpan');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_debts').upsert(record);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Catatan hutang tersinkron.');
-        }
-      }
+      await fetchAllFromCloud();
       if (activeDebtId === id) openDebtDetail(id);
     }
 
     async function deleteCurrentDebt() {
+      if (!ensureOnline()) return;
       const id = document.getElementById('debtId').value;
       if (!id) return;
-      state.debts = state.debts.filter(x => x.id !== id);
+      const { error } = await sbClient.from('ij12_debts').delete().eq('id', id);
+      if (error) {
+        setOfflineLock(true, 'Gagal menghapus hutang: ' + error.message);
+        return;
+      }
       if (activeDebtId === id) activeDebtId = null;
-      saveLocal();
-      renderDebtList();
       closeSheet('debtSheet');
       closeSheet('debtDetailSheet');
       showToast('Catatan hutang dihapus');
-      if (sbClient) await sbClient.from('ij12_debts').delete().eq('id', id);
+      await fetchAllFromCloud();
     }
 
     function openDebtDetail(id) {
+      if (!ensureOnline()) return;
       const d = state.debts.find(x => x.id === id);
       if (!d) return;
       activeDebtId = id;
@@ -1471,7 +1379,7 @@
     }
 
     async function addDebtPayment() {
-      if (!activeDebtId) return;
+      if (!ensureOnline() || !activeDebtId) return;
       const d = state.debts.find(x => x.id === activeDebtId);
       if (!d) return;
 
@@ -1480,47 +1388,43 @@
       const note = document.getElementById('debtPayNote').value.trim();
       if (amount <= 0) return showToast('Masukkan nominal pembayaran');
 
-      if (!Array.isArray(d.payments)) d.payments = [];
-      d.payments.unshift({
-        id: 'pay_' + Date.now(),
-        amount,
-        date,
-        note
-      });
-      d.updated_at = new Date().toISOString();
+      const payments = Array.isArray(d.payments) ? [...d.payments] : [];
+      payments.unshift({ id: 'pay_' + Date.now(), amount, date, note });
+      const updated = { ...d, payments, updated_at: new Date().toISOString() };
 
-      saveLocal();
-      renderDebtList();
-      openDebtDetail(d.id);
-      showToast('Pembayaran tercatat');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_debts').upsert(d);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Pembayaran hutang tersinkron.');
-        }
+      const { error } = await sbClient.from('ij12_debts').upsert(updated);
+      if (error) {
+        setOfflineLock(true, 'Gagal menyimpan pembayaran: ' + error.message);
+        return;
       }
+      showToast('Pembayaran tercatat');
+      await fetchAllFromCloud();
+      openDebtDetail(d.id);
     }
 
     async function deleteDebtPayment(payId) {
-      if (!activeDebtId) return;
+      if (!ensureOnline() || !activeDebtId) return;
       const d = state.debts.find(x => x.id === activeDebtId);
       if (!d || !Array.isArray(d.payments)) return;
 
-      d.payments = d.payments.filter(p => p.id !== payId);
-      d.updated_at = new Date().toISOString();
-
-      saveLocal();
-      renderDebtList();
-      openDebtDetail(d.id);
+      const updated = {
+        ...d,
+        payments: d.payments.filter(p => p.id !== payId),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sbClient.from('ij12_debts').upsert(updated);
+      if (error) {
+        setOfflineLock(true, 'Gagal menghapus pembayaran: ' + error.message);
+        return;
+      }
       showToast('History pembayaran dihapus');
-
-      if (sbClient) await sbClient.from('ij12_debts').upsert(d);
+      await fetchAllFromCloud();
+      openDebtDetail(d.id);
     }
 
     // Kalkulator Pengeluaran Harian
     function openDailyCalcSheet() {
+      if (!ensureOnline()) return;
       const txs = getPeriodTransactions();
       const bills = getPeriodBills();
       const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
@@ -1587,9 +1491,14 @@
     document.getElementById('monthSelect').value = currentMonth;
     document.getElementById('yearSelect').value = currentYear;
     document.getElementById('statusClock').textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    loadLocal();
     renderAll();
-    initSupabase();
+    window.addEventListener('offline', () => {
+      setOfflineLock(true, 'Koneksi internet terputus.');
+    });
+    window.addEventListener('online', () => {
+      checkConnection(true);
+    });
+    checkConnection(false);
   </script>
 </body>
 </html>
