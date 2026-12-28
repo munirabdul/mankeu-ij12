@@ -10,10 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      height: 100%;
-      overflow: hidden;
-    }
+    html, body { height: 100%; overflow: hidden; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #0f172a;
@@ -25,13 +22,11 @@
       justify-content: center;
       align-items: center;
     }
-    /* Android Frame on Desktop */
     .phone-frame {
       width: 100%;
       max-width: 412px;
       height: 100vh;
       height: 100dvh;
-      max-height: none;
       background: #f8fafc;
       position: relative;
       display: flex;
@@ -90,17 +85,6 @@
 </head>
 <body>
   <div class="phone-frame" id="appFrame">
-    <!-- Status Bar (decorative on desktop) -->
-    <div class="hidden sm:flex items-center justify-between px-6 pt-2.5 pb-1 text-[11px] font-semibold text-slate-600 bg-white shrink-0">
-      <span id="statusClock">15:30</span>
-      <div class="w-16 h-4 bg-slate-900 rounded-full mx-auto"></div>
-      <div class="flex items-center gap-1.5">
-        <span>5G</span>
-        <span>100%</span>
-      </div>
-    </div>
-
-    <!-- Header -->
     <header class="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between shrink-0 z-20">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
@@ -110,7 +94,7 @@
           <h1 class="text-sm font-bold text-slate-900 leading-tight">IJ12 Wallet</h1>
           <button onclick="openCloudSheet()" class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="syncLabel">Menghubungkan...</span>
+            <span id="syncLabel">Lokal</span>
           </button>
         </div>
       </div>
@@ -130,7 +114,7 @@
             <option value="2027">2027</option>
           </select>
         </div>
-        <button onclick="openCloudSheet()" title="Cloud Supabase" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
+        <button onclick="openCloudSheet()" title="Akun & Cloud" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
           <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
           </svg>
@@ -143,13 +127,9 @@
       </div>
     </header>
 
-    <!-- Scrollable Main Content -->
     <main class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 space-y-4">
-      <!-- TAB: BERANDA -->
       <section id="tab-home" class="space-y-4">
-        <!-- Hero Wallet Card -->
         <div class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white shadow-lg relative overflow-hidden">
-          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-indigo-500/20 blur-xl"></div>
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-medium text-slate-300">Sisa Saldo Bulan Ini</span>
             <span class="text-[10px] font-semibold bg-white/10 px-2 py-0.5 rounded-full" id="heroPeriodLabel">Des 2026</span>
@@ -167,23 +147,14 @@
           </div>
         </div>
 
-        <!-- Reminder Tagihan Belum Lunas -->
         <div id="unpaidBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-amber-900" id="unpaidBannerTitle">0 Tagihan Belum Lunas</div>
-              <div class="text-[11px] text-amber-700" id="unpaidBannerSub">Total Rp 0</div>
-            </div>
+          <div>
+            <div class="text-xs font-bold text-amber-900" id="unpaidBannerTitle">0 Tagihan Belum Lunas</div>
+            <div class="text-[11px] text-amber-700" id="unpaidBannerSub">Total Rp 0</div>
           </div>
           <button onclick="switchTab('bills')" class="text-[11px] font-bold text-amber-800 bg-amber-200/70 px-2.5 py-1 rounded-lg">Cek</button>
         </div>
 
-        <!-- Chart Card with Segmented Toggle -->
         <div class="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-bold text-slate-800">Ringkasan Grafik</h2>
@@ -192,12 +163,9 @@
               <button id="chartBtnCat" onclick="setChartMode('category')" class="px-2.5 py-1 rounded-md text-slate-500">Kategori</button>
             </div>
           </div>
-          <div class="h-44 relative">
-            <canvas id="mainChart"></canvas>
-          </div>
+          <div class="h-44 relative"><canvas id="mainChart"></canvas></div>
         </div>
 
-        <!-- Transaksi Terbaru -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-xs font-bold text-slate-800">Mutasi Terbaru</h2>
@@ -207,10 +175,9 @@
         </div>
       </section>
 
-      <!-- TAB: MUTASI -->
       <section id="tab-tx" class="hidden space-y-3">
         <div class="flex gap-2">
-          <input id="txSearch" oninput="renderTxList()" type="text" placeholder="Cari transaksi..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+          <input id="txSearch" oninput="renderTxList()" type="text" placeholder="Cari transaksi..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none" />
           <select id="txTypeFilter" onchange="renderTxList()" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium outline-none">
             <option value="all">Semua</option>
             <option value="income">Masuk</option>
@@ -220,7 +187,6 @@
         <div id="fullTxList" class="space-y-2"></div>
       </section>
 
-      <!-- TAB: TAGIHAN -->
       <section id="tab-bills" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -232,207 +198,134 @@
         <div id="billsList" class="space-y-2"></div>
       </section>
 
-      <!-- TAB: ANGGARAN -->
       <section id="tab-budget" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-900">Batas Budget per Kategori</h2>
-          <span class="text-[10px] font-medium text-slate-400">Ketuk ikon pensil untuk ubah</span>
+          <span class="text-[10px] font-medium text-slate-400">Ketuk pensil untuk ubah</span>
         </div>
         <div id="budgetList" class="space-y-2.5"></div>
       </section>
     </main>
 
-    <!-- Bottom Navigation Bar + Center FAB -->
     <nav class="bg-white border-t border-slate-100 px-2 flex items-center justify-around shrink-0 z-30" style="min-height: 4rem; padding-bottom: env(safe-area-inset-bottom, 0px);">
       <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 text-indigo-600 w-14">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="text-[10px] font-semibold">Beranda</span>
       </button>
       <button onclick="switchTab('tx')" data-tab="tx" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
         <span class="text-[10px] font-semibold">Mutasi</span>
       </button>
-
       <button onclick="openActionSheet()" class="fab-btn" title="Tambah">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
       </button>
-
       <button onclick="switchTab('bills')" data-tab="bills" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
         <span class="text-[10px] font-semibold">Tagihan</span>
       </button>
       <button onclick="switchTab('budget')" data-tab="budget" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
         <span class="text-[10px] font-semibold">Anggaran</span>
       </button>
     </nav>
 
-    <!-- Toast -->
     <div id="toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
 
-    <!-- Sheet: Quick Action (FAB) -->
+    <!-- Sheets (Action, Tx, Bill, Budget) -->
     <div id="actionSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('actionSheet')">
       <div class="sheet-panel space-y-3">
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2"></div>
-        <h3 class="text-sm font-bold text-slate-900">Catat Baru</h3>
-        <button onclick="closeSheet('actionSheet'); openTxSheet()" class="w-full p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-between text-left">
-          <div>
-            <div class="text-xs font-bold text-indigo-900">+ Transaksi (Pemasukan / Pengeluaran)</div>
-            <div class="text-[11px] text-indigo-600">Catat gaji, belanja, atau mutasi harian</div>
-          </div>
-          <span class="text-indigo-500 font-bold">&rsaquo;</span>
-        </button>
-        <button onclick="closeSheet('actionSheet'); openBillSheet()" class="w-full p-3.5 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-between text-left">
-          <div>
-            <div class="text-xs font-bold text-amber-900">+ Tagihan Bulanan</div>
-            <div class="text-[11px] text-amber-700">Listrik, internet, cicilan, dll.</div>
-          </div>
-          <span class="text-amber-500 font-bold">&rsaquo;</span>
-        </button>
+        <button onclick="closeSheet('actionSheet'); openTxSheet()" class="w-full p-3.5 rounded-2xl bg-indigo-50 text-left text-xs font-bold text-indigo-900">+ Transaksi (Masuk / Keluar)</button>
+        <button onclick="closeSheet('actionSheet'); openBillSheet()" class="w-full p-3.5 rounded-2xl bg-amber-50 text-left text-xs font-bold text-amber-900">+ Tagihan Bulanan</button>
       </div>
     </div>
 
-    <!-- Sheet: Add/Edit Transaction -->
     <div id="txSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('txSheet')">
       <div class="sheet-panel space-y-3">
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
-        <div class="flex items-center justify-between">
-          <h3 id="txSheetTitle" class="text-sm font-bold text-slate-900">Tambah Transaksi</h3>
-          <button onclick="closeSheet('txSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
-        </div>
+        <h3 id="txSheetTitle" class="text-sm font-bold">Tambah Transaksi</h3>
         <input type="hidden" id="txId" />
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="typeExpenseBtn" onclick="setTxType('expense')" class="py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700">Pengeluaran</button>
           <button type="button" id="typeIncomeBtn" onclick="setTxType('income')" class="py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500">Pemasukan</button>
         </div>
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Judul / Keterangan</label>
-          <input id="txTitle" type="text" placeholder="Contoh: Belanja Bulanan" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+        <input id="txTitle" type="text" placeholder="Judul transaksi" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="txAmount" type="number" placeholder="Nominal Rp" class="border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+          <input id="txDate" type="date" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500">Nominal (Rp)</label>
-            <input id="txAmount" type="number" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500">Tanggal</label>
-            <input id="txDate" type="date" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Kategori</label>
-          <select id="txCategory" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500">
-            <option>Kebutuhan Pokok</option>
-            <option>Tagihan & Utilitas</option>
-            <option>Transportasi</option>
-            <option>Tabungan/Investasi</option>
-            <option>Keluarga/Lainnya</option>
-            <option>Gaji</option>
-            <option>Bonus/Sampingan</option>
-          </select>
-        </div>
-        <div class="flex gap-2 pt-2">
+        <select id="txCategory" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <option>Kebutuhan Pokok</option><option>Tagihan & Utilitas</option><option>Transportasi</option>
+          <option>Tabungan/Investasi</option><option>Keluarga/Lainnya</option><option>Gaji</option><option>Bonus/Sampingan</option>
+        </select>
+        <div class="flex gap-2">
           <button id="txDeleteBtn" onclick="deleteCurrentTx()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Hapus</button>
-          <button onclick="saveTx()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Transaksi</button>
+          <button onclick="saveTx()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan</button>
         </div>
       </div>
     </div>
 
-    <!-- Sheet: Add/Edit Bill -->
     <div id="billSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('billSheet')">
       <div class="sheet-panel space-y-3">
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
-        <div class="flex items-center justify-between">
-          <h3 id="billSheetTitle" class="text-sm font-bold text-slate-900">Tambah Tagihan</h3>
-          <button onclick="closeSheet('billSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
-        </div>
+        <h3 id="billSheetTitle" class="text-sm font-bold">Tambah Tagihan</h3>
         <input type="hidden" id="billId" />
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Nama Tagihan</label>
-          <input id="billTitle" type="text" placeholder="Contoh: Listrik PLN" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+        <input id="billTitle" type="text" placeholder="Nama tagihan" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="billAmount" type="number" placeholder="Nominal Rp" class="border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+          <input id="billDueDay" type="number" min="1" max="31" placeholder="Tgl jatuh tempo" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500">Nominal (Rp)</label>
-            <input id="billAmount" type="number" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500">Tgl Jatuh Tempo</label>
-            <input id="billDueDay" type="number" min="1" max="31" placeholder="20" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Kategori</label>
-          <select id="billCategory" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500">
-            <option>Tagihan & Utilitas</option>
-            <option>Kebutuhan Pokok</option>
-            <option>Transportasi</option>
-            <option>Keluarga/Lainnya</option>
-          </select>
-        </div>
-        <div class="flex gap-2 pt-2">
+        <select id="billCategory" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <option>Tagihan & Utilitas</option><option>Kebutuhan Pokok</option><option>Transportasi</option><option>Keluarga/Lainnya</option>
+        </select>
+        <div class="flex gap-2">
           <button id="billDeleteBtn" onclick="deleteCurrentBill()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Hapus</button>
-          <button onclick="saveBill()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Tagihan</button>
+          <button onclick="saveBill()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan</button>
         </div>
       </div>
     </div>
 
-    <!-- Sheet: Edit Budget (Simple single input) -->
     <div id="budgetSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('budgetSheet')">
-      <div class="sheet-panel space-y-4">
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
-        <h3 id="budgetSheetTitle" class="text-sm font-bold text-slate-900">Budget: Kebutuhan Pokok</h3>
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Batas Maksimal per Bulan (Rp)</label>
-          <div class="flex items-center border border-slate-200 rounded-xl px-3 py-2.5 mt-1.5 bg-slate-50">
-            <span class="text-xs font-bold text-slate-400 mr-2">Rp</span>
-            <input id="budgetLimitInput" type="number" class="w-full bg-transparent text-sm font-extrabold text-slate-900 outline-none" />
-          </div>
-        </div>
-        <div class="flex gap-2.5 pt-1">
-          <button onclick="closeSheet('budgetSheet')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
-          <button onclick="saveBudget()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Terapkan Budget</button>
+      <div class="sheet-panel space-y-3">
+        <h3 id="budgetSheetTitle" class="text-sm font-bold">Budget</h3>
+        <input id="budgetLimitInput" type="number" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold" />
+        <div class="flex gap-2">
+          <button onclick="closeSheet('budgetSheet')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Batal</button>
+          <button onclick="saveBudget()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Terapkan</button>
         </div>
       </div>
     </div>
 
-    <!-- Sheet: Cloud Status (No Login Required) -->
+    <!-- Sheet: Cloud & Auth -->
     <div id="cloudSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('cloudSheet')">
       <div class="sheet-panel space-y-3">
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Sinkronisasi Cloud Supabase</h3>
-            <p class="text-[11px] text-slate-500">Mode bersama tanpa login (langsung sync)</p>
+            <h3 class="text-sm font-bold text-slate-900">Cloud &amp; Akun Supabase</h3>
+            <p class="text-[11px] text-slate-500">Sesi tersimpan otomatis di perangkat ini</p>
           </div>
           <button onclick="closeSheet('cloudSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
         </div>
 
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">Status Koneksi</span>
-            <span id="cloudBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Menunggu</span>
+            <span class="text-xs font-bold text-slate-700">Status</span>
+            <span id="cloudBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Belum Login</span>
           </div>
-          <div id="cloudMsg" class="text-[11px] text-slate-600">Menghubungkan ke Supabase...</div>
+          <div id="cloudMsg" class="text-[11px] text-slate-600">Masuk sekali agar data tersinkron ke cloud.</div>
           <div id="cloudLastSync" class="text-[10px] text-slate-400">Sync terakhir: -</div>
         </div>
 
-        <div class="flex gap-2">
-          <button onclick="syncFromCloud(true)" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Tarik Data Cloud</button>
-          <button onclick="pushAllToCloud()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Kirim Lokal ke Cloud</button>
+        <div id="authBox" class="space-y-2">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <button id="modeLoginBtn" onclick="setAuthMode('login')" class="py-1.5 rounded-lg bg-white text-slate-900">Masuk</button>
+            <button id="modeSignupBtn" onclick="setAuthMode('signup')" class="py-1.5 rounded-lg text-slate-500">Daftar</button>
+          </div>
+          <input id="authEmail" type="email" placeholder="email@contoh.com" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+          <input id="authPassword" type="password" placeholder="Password (min 6 karakter)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+          <button onclick="submitAuth()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Masuk &amp; Sinkronkan</button>
         </div>
 
-        <details class="pt-1">
-          <summary class="text-[11px] font-semibold text-slate-500 cursor-pointer">Override URL / Key (Opsional)</summary>
-          <div class="space-y-2 mt-2">
-            <input id="overrideUrl" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-[11px] outline-none" />
-            <input id="overrideKey" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-[11px] outline-none" />
-            <div class="flex gap-2">
-              <button onclick="resetCloudConfig()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold">Reset Default</button>
-              <button onclick="saveCloudOverride()" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-bold">Simpan &amp; Hubungkan</button>
-            </div>
+        <div id="sessionBox" class="hidden space-y-2">
+          <div id="sessionEmail" class="text-xs font-bold text-slate-800"></div>
+          <div class="flex gap-2">
+            <button onclick="syncFromCloud(true)" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Sync Sekarang</button>
+            <button onclick="signOutCloud()" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Keluar</button>
           </div>
-        </details>
+        </div>
       </div>
     </div>
   </div>
@@ -442,10 +335,7 @@
       url: 'https://fbkawrbmnlqevtoztdrq.supabase.co',
       key: 'sb_publishable_HVGaY6aiR4pKRt90IcogsQ_OCoqE-g5'
     };
-
-    const STORAGE_KEY = 'ij12_wallet_v2';
-    const CONFIG_KEY = 'ij12_supabase_cfg';
-
+    const STORAGE_KEY = 'ij12_wallet_v3';
     const DEFAULT_BUDGETS = [
       { id: 'b_pokok', category: 'Kebutuhan Pokok', limit_amount: 3500000 },
       { id: 'b_tagihan', category: 'Tagihan & Utilitas', limit_amount: 2500000 },
@@ -453,7 +343,6 @@
       { id: 'b_tabungan', category: 'Tabungan/Investasi', limit_amount: 3000000 },
       { id: 'b_keluarga', category: 'Keluarga/Lainnya', limit_amount: 1500000 }
     ];
-
     const MONTH_NAMES = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 
     const now = new Date();
@@ -461,24 +350,17 @@
     let currentMonth = String(now.getMonth() + 1).padStart(2, '0');
     let currentTxType = 'expense';
     let currentChartMode = 'trend';
-    let editingBudgetCat = null;
+    let authMode = 'login';
+    let editingBudget = null;
     let mainChart = null;
     let sbClient = null;
+    let currentSession = null;
     let lastSyncText = '-';
 
-    let state = {
-      transactions: [],
-      bills: [],
-      budgets: [...DEFAULT_BUDGETS]
-    };
+    let state = { transactions: [], bills: [], budgets: [...DEFAULT_BUDGETS] };
 
-    function getPeriodKey() {
-      return `${currentYear}-${currentMonth}`;
-    }
-
-    function fmtRp(n) {
-      return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-    }
+    const getPeriodKey = () => `${currentYear}-${currentMonth}`;
+    const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -492,93 +374,90 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-          state.bills = Array.isArray(parsed.bills) ? parsed.bills : [];
-          state.budgets = Array.isArray(parsed.budgets) && parsed.budgets.length ? parsed.budgets : [...DEFAULT_BUDGETS];
-        } else {
-          // Seed initial sample data only if completely empty
-          const pk = getPeriodKey();
-          state.transactions = [
-            { id: 'tx_demo_1', month: pk, type: 'income', title: 'Gaji Bulanan', category: 'Gaji', amount: 12000000, date: `${pk}-01` },
-            { id: 'tx_demo_2', month: pk, type: 'expense', title: 'Belanja Sembako', category: 'Kebutuhan Pokok', amount: 2090000, date: `${pk}-05` },
-            { id: 'tx_demo_3', month: pk, type: 'expense', title: 'BBM & Tol', category: 'Transportasi', amount: 520000, date: `${pk}-08` }
-          ];
-          state.bills = [
-            { id: 'bill_demo_1', month: pk, title: 'Listrik PLN', category: 'Tagihan & Utilitas', amount: 425000, due_day: 20, paid: true },
-            { id: 'bill_demo_2', month: pk, title: 'Internet Rumah', category: 'Tagihan & Utilitas', amount: 350000, due_day: 25, paid: false }
-          ];
-          saveLocal();
+          const p = JSON.parse(raw);
+          state.transactions = p.transactions || [];
+          state.bills = p.bills || [];
+          state.budgets = p.budgets && p.budgets.length ? p.budgets : [...DEFAULT_BUDGETS];
         }
-      } catch (e) {
-        console.warn('loadLocal error', e);
-      }
+      } catch (e) {}
     }
 
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function getCloudConfig() {
-      try {
-        const raw = localStorage.getItem(CONFIG_KEY);
-        if (raw) {
-          const c = JSON.parse(raw);
-          if (c.url && c.key) return c;
-        }
-      } catch (e) {}
-      return { ...DEFAULT_SUPABASE_CONFIG };
+    function setAuthMode(m) {
+      authMode = m;
+      document.getElementById('modeLoginBtn').className = m === 'login' ? 'py-1.5 rounded-lg bg-white text-slate-900' : 'py-1.5 rounded-lg text-slate-500';
+      document.getElementById('modeSignupBtn').className = m === 'signup' ? 'py-1.5 rounded-lg bg-white text-slate-900' : 'py-1.5 rounded-lg text-slate-500';
     }
 
-    function initSupabase() {
-      const cfg = getCloudConfig();
-      document.getElementById('overrideUrl').value = cfg.url;
-      document.getElementById('overrideKey').value = cfg.key;
-      try {
-        sbClient = window.supabase.createClient(cfg.url, cfg.key, {
-          auth: { persistSession: false, autoRefreshToken: false }
-        });
-        syncFromCloud(false);
-      } catch (e) {
-        setCloudStatus('offline', 'Gagal inisialisasi Supabase');
-      }
-    }
-
-    function setCloudStatus(mode, msg) {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncLabel');
-      const badge = document.getElementById('cloudBadge');
-      const msgEl = document.getElementById('cloudMsg');
-      const lastEl = document.getElementById('cloudLastSync');
-
-      if (mode === 'online') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        label.textContent = 'Cloud Aktif';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        badge.textContent = 'Terhubung';
-      } else if (mode === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
-        label.textContent = 'Sync...';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
-        badge.textContent = 'Menyinkronkan';
+    function updateAuthUI() {
+      const loggedIn = Boolean(currentSession && currentSession.user);
+      document.getElementById('authBox').classList.toggle('hidden', loggedIn);
+      document.getElementById('sessionBox').classList.toggle('hidden', !loggedIn);
+      document.getElementById('syncDot').className = loggedIn ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-400';
+      document.getElementById('syncLabel').textContent = loggedIn ? 'Cloud Aktif' : 'Lokal';
+      document.getElementById('cloudBadge').className = loggedIn ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800' : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      document.getElementById('cloudBadge').textContent = loggedIn ? 'Terhubung' : 'Belum Login';
+      if (loggedIn) {
+        document.getElementById('sessionEmail').textContent = currentSession.user.email;
+        document.getElementById('cloudMsg').textContent = 'Sesi aktif. Perubahan otomatis sinkron.';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Cache Lokal';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-        badge.textContent = 'Offline / Cek RLS';
+        document.getElementById('cloudMsg').textContent = 'Masuk sekali agar data tersinkron ke cloud.';
       }
-      msgEl.textContent = msg;
-      lastEl.textContent = 'Sync terakhir: ' + lastSyncText;
+      document.getElementById('cloudLastSync').textContent = 'Sync terakhir: ' + lastSyncText;
+    }
+
+    async function initSupabase() {
+      sbClient = window.supabase.createClient(DEFAULT_SUPABASE_CONFIG.url, DEFAULT_SUPABASE_CONFIG.key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      const { data } = await sbClient.auth.getSession();
+      currentSession = data.session;
+      updateAuthUI();
+      if (currentSession) await syncFromCloud(false);
+
+      sbClient.auth.onAuthStateChange(async (_event, session) => {
+        currentSession = session;
+        updateAuthUI();
+        if (session) await syncFromCloud(false);
+      });
+    }
+
+    async function submitAuth() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!email || password.length < 6) return showToast('Email & password min 6 karakter');
+
+      const res = authMode === 'signup'
+        ? await sbClient.auth.signUp({ email, password })
+        : await sbClient.auth.signInWithPassword({ email, password });
+
+      if (res.error) return showToast(res.error.message);
+      if (authMode === 'signup' && !res.data.session) {
+        showToast('Cek email untuk konfirmasi akun');
+      } else {
+        showToast('Berhasil masuk');
+        closeSheet('cloudSheet');
+      }
+    }
+
+    async function signOutCloud() {
+      await sbClient.auth.signOut();
+      currentSession = null;
+      updateAuthUI();
+      showToast('Keluar dari akun cloud');
     }
 
     async function syncFromCloud(manual = false) {
-      if (!sbClient) return;
-      setCloudStatus('syncing', 'Mengambil data dari Supabase...');
+      if (!sbClient || !currentSession) return;
       try {
+        const uid = currentSession.user.id;
         const [txRes, billRes, budRes] = await Promise.all([
-          sbClient.from('ij12_transactions').select('*').order('date', { ascending: false }),
-          sbClient.from('ij12_bills').select('*').order('due_day', { ascending: true }),
-          sbClient.from('ij12_budgets').select('*')
+          sbClient.from('ij12_transactions').select('*').eq('user_id', uid).order('date', { ascending: false }),
+          sbClient.from('ij12_bills').select('*').eq('user_id', uid).order('due_day', { ascending: true }),
+          sbClient.from('ij12_budgets').select('*').eq('user_id', uid)
         ]);
         if (txRes.error) throw txRes.error;
         if (billRes.error) throw billRes.error;
@@ -586,78 +465,31 @@
 
         state.transactions = txRes.data || [];
         state.bills = billRes.data || [];
-        if (budRes.data && budRes.data.length > 0) {
-          state.budgets = budRes.data;
-        }
+        if (budRes.data && budRes.data.length) state.budgets = budRes.data;
         saveLocal();
         renderAll();
         lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        if (manual) showToast('Berhasil tarik data dari cloud');
-      } catch (err) {
-        console.warn('Supabase sync error:', err);
-        setCloudStatus('offline', 'Gagal akses cloud: ' + (err.message || 'Pastikan policy SQL sudah dijalankan'));
-        if (manual) showToast('Gagal sync cloud (cek policy RLS)');
+        updateAuthUI();
+        if (manual) showToast('Data tersinkron');
+      } catch (e) {
+        showToast('Gagal sync: ' + (e.message || 'cek RLS'));
       }
     }
 
-    async function pushAllToCloud() {
-      if (!sbClient) return;
-      setCloudStatus('syncing', 'Mengirim data lokal ke Supabase...');
-      try {
-        if (state.transactions.length) {
-          const { error } = await sbClient.from('ij12_transactions').upsert(state.transactions);
-          if (error) throw error;
-        }
-        if (state.bills.length) {
-          const { error } = await sbClient.from('ij12_bills').upsert(state.bills);
-          if (error) throw error;
-        }
-        if (state.budgets.length) {
-          const { error } = await sbClient.from('ij12_budgets').upsert(state.budgets);
-          if (error) throw error;
-        }
-        lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        setCloudStatus('online', 'Semua data lokal berhasil dikirim ke cloud.');
-        showToast('Data lokal terkirim ke cloud');
-      } catch (err) {
-        setCloudStatus('offline', 'Gagal kirim: ' + (err.message || 'Cek koneksi/policy'));
-        showToast('Gagal kirim ke cloud');
-      }
-    }
-
-    function saveCloudOverride() {
-      const url = document.getElementById('overrideUrl').value.trim();
-      const key = document.getElementById('overrideKey').value.trim();
-      if (!url || !key) return showToast('URL dan Key wajib diisi');
-      localStorage.setItem(CONFIG_KEY, JSON.stringify({ url, key }));
-      initSupabase();
-      showToast('Konfigurasi diperbarui');
-    }
-
-    function resetCloudConfig() {
-      localStorage.removeItem(CONFIG_KEY);
-      initSupabase();
-      showToast('Kembali ke konfigurasi default');
-    }
-
-    // Navigation & Sheets
     function switchTab(tab) {
-      ['home', 'tx', 'bills', 'budget'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('text-indigo-600', active);
-        btn.classList.toggle('text-slate-400', !active);
+      ['home', 'tx', 'bills', 'budget'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('text-indigo-600', active);
+        b.classList.toggle('text-slate-400', !active);
       });
       if (tab === 'home') renderChart();
     }
 
-    function openSheet(id) { document.getElementById(id).classList.add('open'); }
-    function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
-    function openActionSheet() { openSheet('actionSheet'); }
-    function openCloudSheet() { openSheet('cloudSheet'); }
+    const openSheet = id => document.getElementById(id).classList.add('open');
+    const closeSheet = id => document.getElementById(id).classList.remove('open');
+    const openActionSheet = () => openSheet('actionSheet');
+    const openCloudSheet = () => openSheet('cloudSheet');
 
     function changePeriod() {
       currentMonth = document.getElementById('monthSelect').value;
@@ -665,39 +497,25 @@
       renderAll();
     }
 
-    function getPeriodTransactions() {
-      const pk = getPeriodKey();
-      return state.transactions.filter(t => t.month === pk || (t.date && t.date.startsWith(pk)));
-    }
-
-    function getPeriodBills() {
-      const pk = getPeriodKey();
-      return state.bills.filter(b => b.month === pk);
-    }
+    const getPeriodTransactions = () => state.transactions.filter(t => t.month === getPeriodKey() || (t.date && t.date.startsWith(getPeriodKey())));
+    const getPeriodBills = () => state.bills.filter(b => b.month === getPeriodKey());
 
     function renderAll() {
       document.getElementById('heroPeriodLabel').textContent = `${MONTH_NAMES[parseInt(currentMonth,10)-1]} ${currentYear}`;
       const txs = getPeriodTransactions();
       const bills = getPeriodBills();
-
-      const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
-      const txExpense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
-      const paidBills = bills.filter(b => b.paid).reduce((s, b) => s + Number(b.amount), 0);
-      const totalExpense = txExpense + paidBills;
-      const balance = income - totalExpense;
-
-      document.getElementById('heroBalance').textContent = fmtRp(balance);
-      document.getElementById('heroIncome').textContent = fmtRp(income);
-      document.getElementById('heroExpense').textContent = fmtRp(totalExpense);
+      const inc = txs.filter(t => t.type === 'income').reduce((s,t)=>s+Number(t.amount),0);
+      const exp = txs.filter(t => t.type === 'expense').reduce((s,t)=>s+Number(t.amount),0) + bills.filter(b=>b.paid).reduce((s,b)=>s+Number(b.amount),0);
+      document.getElementById('heroBalance').textContent = fmtRp(inc - exp);
+      document.getElementById('heroIncome').textContent = fmtRp(inc);
+      document.getElementById('heroExpense').textContent = fmtRp(exp);
 
       const unpaid = bills.filter(b => !b.paid);
       const banner = document.getElementById('unpaidBanner');
-      if (unpaid.length > 0) {
-        banner.classList.remove('hidden');
+      banner.classList.toggle('hidden', unpaid.length === 0);
+      if (unpaid.length) {
         document.getElementById('unpaidBannerTitle').textContent = `${unpaid.length} Tagihan Belum Lunas`;
         document.getElementById('unpaidBannerSub').textContent = `Total ${fmtRp(unpaid.reduce((s,b)=>s+Number(b.amount),0))}`;
-      } else {
-        banner.classList.add('hidden');
       }
 
       renderTxList();
@@ -708,97 +526,57 @@
 
     function txCardHtml(tx) {
       const isInc = tx.type === 'income';
-      return `
-        <div onclick="openTxSheet('${tx.id}')" class="bg-white rounded-2xl border border-slate-100 p-3 flex items-center justify-between shadow-sm cursor-pointer active:scale-[0.99]">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl ${isInc ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center shrink-0 font-bold text-xs">
-              ${isInc ? '+' : '-'}
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-900 truncate">${tx.title}</div>
-              <div class="text-[10px] text-slate-400">${tx.category} &bull; ${tx.date}</div>
-            </div>
-          </div>
-          <div class="text-xs font-extrabold ${isInc ? 'text-emerald-600' : 'text-slate-900'} whitespace-nowrap ml-2">
-            ${isInc ? '+' : '-'}${fmtRp(tx.amount).replace('Rp ', '')}
-          </div>
+      return `<div onclick="openTxSheet('${tx.id}')" class="bg-white rounded-2xl border border-slate-100 p-3 flex items-center justify-between cursor-pointer">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-slate-900 truncate">${tx.title}</div>
+          <div class="text-[10px] text-slate-400">${tx.category} &bull; ${tx.date}</div>
         </div>
-      `;
+        <div class="text-xs font-extrabold ${isInc ? 'text-emerald-600' : 'text-slate-900'} ml-2">${isInc ? '+' : '-'}${fmtRp(tx.amount).replace('Rp ','')}</div>
+      </div>`;
     }
 
     function renderTxList() {
-      const txs = getPeriodTransactions().sort((a,b) => (b.date || '').localeCompare(a.date || ''));
-      const homeEl = document.getElementById('homeTxList');
-      homeEl.innerHTML = txs.length ? txs.slice(0, 5).map(txCardHtml).join('') : `<div class="text-center text-xs text-slate-400 py-6 bg-white rounded-2xl border border-slate-100">Belum ada transaksi bulan ini</div>`;
-
+      const txs = getPeriodTransactions().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+      document.getElementById('homeTxList').innerHTML = txs.length ? txs.slice(0,5).map(txCardHtml).join('') : '<div class="text-center text-xs text-slate-400 py-6 bg-white rounded-2xl">Belum ada transaksi</div>';
       const q = (document.getElementById('txSearch').value || '').toLowerCase();
       const tf = document.getElementById('txTypeFilter').value;
-      const filtered = txs.filter(t => (tf === 'all' || t.type === tf) && (t.title.toLowerCase().includes(q) || t.category.toLowerCase().includes(q)));
-      const fullEl = document.getElementById('fullTxList');
-      fullEl.innerHTML = filtered.length ? filtered.map(txCardHtml).join('') : `<div class="text-center text-xs text-slate-400 py-8 bg-white rounded-2xl border border-slate-100">Tidak ada transaksi ditemukan</div>`;
+      const f = txs.filter(t => (tf==='all'||t.type===tf) && (t.title.toLowerCase().includes(q)||t.category.toLowerCase().includes(q)));
+      document.getElementById('fullTxList').innerHTML = f.length ? f.map(txCardHtml).join('') : '<div class="text-center text-xs text-slate-400 py-8 bg-white rounded-2xl">Tidak ada transaksi</div>';
     }
 
     function renderBillsList() {
-      const bills = getPeriodBills().sort((a,b) => Number(a.due_day) - Number(b.due_day));
-      const el = document.getElementById('billsList');
-      if (!bills.length) {
-        el.innerHTML = `<div class="text-center text-xs text-slate-400 py-8 bg-white rounded-2xl border border-slate-100">Belum ada tagihan bulan ini</div>`;
-        return;
-      }
-      el.innerHTML = bills.map(b => `
-        <div class="bg-white rounded-2xl border border-slate-100 p-3.5 flex items-center justify-between shadow-sm">
+      const bills = getPeriodBills().sort((a,b)=>Number(a.due_day)-Number(b.due_day));
+      document.getElementById('billsList').innerHTML = bills.length ? bills.map(b => `
+        <div class="bg-white rounded-2xl border border-slate-100 p-3.5 flex items-center justify-between">
           <div onclick="openBillSheet('${b.id}')" class="cursor-pointer min-w-0 flex-1">
             <div class="text-xs font-bold text-slate-900 truncate">${b.title}</div>
-            <div class="text-[10px] text-slate-400">Jatuh tempo tgl ${b.due_day} &bull; ${fmtRp(b.amount)}</div>
+            <div class="text-[10px] text-slate-400">Tgl ${b.due_day} &bull; ${fmtRp(b.amount)}</div>
           </div>
-          <button onclick="toggleBillPaid('${b.id}')" class="px-3 py-1.5 rounded-xl text-[10px] font-bold shrink-0 ${b.paid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
-            ${b.paid ? 'Lunas' : 'Belum Lunas'}
-          </button>
-        </div>
-      `).join('');
+          <button onclick="toggleBillPaid('${b.id}')" class="px-3 py-1.5 rounded-xl text-[10px] font-bold ${b.paid?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'}">${b.paid?'Lunas':'Belum Lunas'}</button>
+        </div>`).join('') : '<div class="text-center text-xs text-slate-400 py-8 bg-white rounded-2xl">Belum ada tagihan</div>';
     }
 
     function renderBudgetList() {
-      const txs = getPeriodTransactions().filter(t => t.type === 'expense');
-      const paidBills = getPeriodBills().filter(b => b.paid);
-      const el = document.getElementById('budgetList');
-
-      el.innerHTML = state.budgets.map(b => {
-        const usedTx = txs.filter(t => t.category === b.category).reduce((s, t) => s + Number(t.amount), 0);
-        const usedBill = paidBills.filter(bl => bl.category === b.category).reduce((s, bl) => s + Number(bl.amount), 0);
-        const used = usedTx + usedBill;
-        const limit = Number(b.limit_amount) || 0;
-        const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-        const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-indigo-600';
-
-        return `
-          <div class="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900">${b.category}</div>
-                <div class="text-[11px] text-slate-500">Terpakai ${fmtRp(used)} dari ${fmtRp(limit)}</div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs font-extrabold text-slate-800">${pct}%</span>
-                <button onclick="openBudgetSheet('${b.id}')" class="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full rounded-full ${barColor} transition-all" style="width:${pct}%"></div>
-            </div>
+      const txs = getPeriodTransactions().filter(t=>t.type==='expense');
+      const paidBills = getPeriodBills().filter(b=>b.paid);
+      document.getElementById('budgetList').innerHTML = state.budgets.map(b => {
+        const used = txs.filter(t=>t.category===b.category).reduce((s,t)=>s+Number(t.amount),0) + paidBills.filter(bl=>bl.category===b.category).reduce((s,bl)=>s+Number(bl.amount),0);
+        const limit = Number(b.limit_amount)||0;
+        const pct = limit ? Math.min(100, Math.round((used/limit)*100)) : 0;
+        return `<div class="bg-white rounded-2xl border border-slate-100 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div><div class="text-xs font-bold">${b.category}</div><div class="text-[11px] text-slate-500">${fmtRp(used)} / ${fmtRp(limit)}</div></div>
+            <button onclick="openBudgetSheet('${b.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold">${pct}% &bull; Edit</button>
           </div>
-        `;
+          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div>
+        </div>`;
       }).join('');
     }
 
-    function setChartMode(mode) {
-      currentChartMode = mode;
-      document.getElementById('chartBtnTrend').className = mode === 'trend' ? 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
-      document.getElementById('chartBtnCat').className = mode === 'category' ? 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
+    function setChartMode(m) {
+      currentChartMode = m;
+      document.getElementById('chartBtnTrend').className = m==='trend' ? 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
+      document.getElementById('chartBtnCat').className = m==='category' ? 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
       renderChart();
     }
 
@@ -806,81 +584,45 @@
       const ctx = document.getElementById('mainChart').getContext('2d');
       if (mainChart) mainChart.destroy();
       const txs = getPeriodTransactions();
-      const paidBills = getPeriodBills().filter(b => b.paid);
-
+      const paidBills = getPeriodBills().filter(b=>b.paid);
       if (currentChartMode === 'trend') {
-        const inc = txs.filter(t => t.type === 'income').reduce((s,t)=>s+Number(t.amount),0);
-        const exp = txs.filter(t => t.type === 'expense').reduce((s,t)=>s+Number(t.amount),0) + paidBills.reduce((s,b)=>s+Number(b.amount),0);
-        mainChart = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: ['Pemasukan', 'Pengeluaran', 'Sisa'],
-            datasets: [{
-              data: [inc, exp, Math.max(0, inc - exp)],
-              backgroundColor: ['#10b981', '#f43f5e', '#4f46e5'],
-              borderRadius: 10
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 11 } } } }
-          }
-        });
+        const inc = txs.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0);
+        const exp = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0) + paidBills.reduce((s,b)=>s+Number(b.amount),0);
+        mainChart = new Chart(ctx, { type:'bar', data:{ labels:['Masuk','Keluar','Sisa'], datasets:[{ data:[inc,exp,Math.max(0,inc-exp)], backgroundColor:['#10b981','#f43f5e','#4f46e5'], borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } } });
       } else {
         const map = {};
-        txs.filter(t => t.type === 'expense').forEach(t => map[t.category] = (map[t.category] || 0) + Number(t.amount));
-        paidBills.forEach(b => map[b.category] = (map[b.category] || 0) + Number(b.amount));
+        txs.filter(t=>t.type==='expense').forEach(t=>map[t.category]=(map[t.category]||0)+Number(t.amount));
+        paidBills.forEach(b=>map[b.category]=(map[b.category]||0)+Number(b.amount));
         const labels = Object.keys(map);
-        const data = Object.values(map);
-        mainChart = new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: labels.length ? labels : ['Belum ada'],
-            datasets: [{
-              data: data.length ? data : [1],
-              backgroundColor: data.length ? ['#4f46e5','#f59e0b','#10b981','#f43f5e','#8b5cf6','#06b6d4'] : ['#e2e8f0']
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } }
-          }
-        });
+        mainChart = new Chart(ctx, { type:'doughnut', data:{ labels:labels.length?labels:['Kosong'], datasets:[{ data:labels.length?Object.values(map):[1], backgroundColor:labels.length?['#4f46e5','#f59e0b','#10b981','#f43f5e','#8b5cf6']:['#e2e8f0'] }] }, options:{ responsive:true, maintainAspectRatio:false, cutout:'60%' } });
       }
     }
 
-    // CRUD Transactions
     function setTxType(t) {
       currentTxType = t;
-      document.getElementById('typeExpenseBtn').className = t === 'expense' ? 'py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700' : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
-      document.getElementById('typeIncomeBtn').className = t === 'income' ? 'py-2 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700' : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
+      document.getElementById('typeExpenseBtn').className = t==='expense' ? 'py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700' : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
+      document.getElementById('typeIncomeBtn').className = t==='income' ? 'py-2 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700' : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
     }
 
-    function openTxSheet(id = null) {
+    function openTxSheet(id=null) {
       document.getElementById('txId').value = id || '';
-      const delBtn = document.getElementById('txDeleteBtn');
+      const del = document.getElementById('txDeleteBtn');
       if (id) {
-        const tx = state.transactions.find(t => t.id === id);
-        if (!tx) return;
+        const tx = state.transactions.find(t=>t.id===id); if (!tx) return;
         document.getElementById('txSheetTitle').textContent = 'Edit Transaksi';
         setTxType(tx.type);
         document.getElementById('txTitle').value = tx.title;
         document.getElementById('txAmount').value = tx.amount;
         document.getElementById('txDate').value = tx.date;
         document.getElementById('txCategory').value = tx.category;
-        delBtn.classList.remove('hidden');
+        del.classList.remove('hidden');
       } else {
         document.getElementById('txSheetTitle').textContent = 'Tambah Transaksi';
         setTxType('expense');
         document.getElementById('txTitle').value = '';
         document.getElementById('txAmount').value = '';
         document.getElementById('txDate').value = `${getPeriodKey()}-${String(new Date().getDate()).padStart(2,'0')}`;
-        document.getElementById('txCategory').value = 'Kebutuhan Pokok';
-        delBtn.classList.add('hidden');
+        del.classList.add('hidden');
       }
       openSheet('txSheet');
     }
@@ -888,60 +630,44 @@
     async function saveTx() {
       const id = document.getElementById('txId').value || 'tx_' + Date.now();
       const title = document.getElementById('txTitle').value.trim();
-      const amount = parseInt(document.getElementById('txAmount').value, 10) || 0;
+      const amount = parseInt(document.getElementById('txAmount').value,10) || 0;
       const date = document.getElementById('txDate').value || `${getPeriodKey()}-01`;
       const category = document.getElementById('txCategory').value;
       if (!title || amount <= 0) return showToast('Lengkapi judul & nominal');
-
-      const record = { id, month: date.slice(0, 7), type: currentTxType, title, category, amount, date, updated_at: new Date().toISOString() };
-      const idx = state.transactions.findIndex(t => t.id === id);
-      if (idx >= 0) state.transactions[idx] = record;
-      else state.transactions.unshift(record);
-      saveLocal();
-      renderAll();
-      closeSheet('txSheet');
-      showToast('Transaksi tersimpan');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_transactions').upsert(record);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        }
+      const rec = { id, month:date.slice(0,7), type:currentTxType, title, category, amount, date, updated_at:new Date().toISOString() };
+      const i = state.transactions.findIndex(t=>t.id===id);
+      if (i>=0) state.transactions[i]=rec; else state.transactions.unshift(rec);
+      saveLocal(); renderAll(); closeSheet('txSheet'); showToast('Tersimpan');
+      if (sbClient && currentSession) {
+        const { error } = await sbClient.from('ij12_transactions').upsert({ ...rec, user_id: currentSession.user.id });
+        if (error) showToast('Gagal sync cloud: ' + error.message);
       }
     }
 
     async function deleteCurrentTx() {
-      const id = document.getElementById('txId').value;
-      if (!id) return;
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveLocal();
-      renderAll();
-      closeSheet('txSheet');
-      showToast('Transaksi dihapus');
-      if (sbClient) await sbClient.from('ij12_transactions').delete().eq('id', id);
+      const id = document.getElementById('txId').value; if (!id) return;
+      state.transactions = state.transactions.filter(t=>t.id!==id);
+      saveLocal(); renderAll(); closeSheet('txSheet'); showToast('Dihapus');
+      if (sbClient && currentSession) await sbClient.from('ij12_transactions').delete().eq('id', id).eq('user_id', currentSession.user.id);
     }
 
-    // CRUD Bills
-    function openBillSheet(id = null) {
+    function openBillSheet(id=null) {
       document.getElementById('billId').value = id || '';
-      const delBtn = document.getElementById('billDeleteBtn');
+      const del = document.getElementById('billDeleteBtn');
       if (id) {
-        const b = state.bills.find(x => x.id === id);
-        if (!b) return;
+        const b = state.bills.find(x=>x.id===id); if (!b) return;
         document.getElementById('billSheetTitle').textContent = 'Edit Tagihan';
         document.getElementById('billTitle').value = b.title;
         document.getElementById('billAmount').value = b.amount;
         document.getElementById('billDueDay').value = b.due_day;
         document.getElementById('billCategory').value = b.category;
-        delBtn.classList.remove('hidden');
+        del.classList.remove('hidden');
       } else {
         document.getElementById('billSheetTitle').textContent = 'Tambah Tagihan';
         document.getElementById('billTitle').value = '';
         document.getElementById('billAmount').value = '';
         document.getElementById('billDueDay').value = 20;
-        document.getElementById('billCategory').value = 'Tagihan & Utilitas';
-        delBtn.classList.add('hidden');
+        del.classList.add('hidden');
       }
       openSheet('billSheet');
     }
@@ -949,96 +675,65 @@
     async function saveBill() {
       const id = document.getElementById('billId').value || 'bill_' + Date.now();
       const title = document.getElementById('billTitle').value.trim();
-      const amount = parseInt(document.getElementById('billAmount').value, 10) || 0;
-      const due_day = Math.min(31, Math.max(1, parseInt(document.getElementById('billDueDay').value, 10) || 1));
+      const amount = parseInt(document.getElementById('billAmount').value,10) || 0;
+      const due_day = Math.min(31, Math.max(1, parseInt(document.getElementById('billDueDay').value,10)||1));
       const category = document.getElementById('billCategory').value;
       if (!title || amount <= 0) return showToast('Lengkapi nama & nominal');
-
-      const existing = state.bills.find(x => x.id === id);
-      const record = { id, month: getPeriodKey(), title, category, amount, due_day, paid: existing ? existing.paid : false, updated_at: new Date().toISOString() };
-      const idx = state.bills.findIndex(x => x.id === id);
-      if (idx >= 0) state.bills[idx] = record;
-      else state.bills.push(record);
-      saveLocal();
-      renderAll();
-      closeSheet('billSheet');
-      showToast('Tagihan tersimpan');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_bills').upsert(record);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        }
-      }
+      const existing = state.bills.find(x=>x.id===id);
+      const rec = { id, month:getPeriodKey(), title, category, amount, due_day, paid:existing?existing.paid:false, updated_at:new Date().toISOString() };
+      const i = state.bills.findIndex(x=>x.id===id);
+      if (i>=0) state.bills[i]=rec; else state.bills.push(rec);
+      saveLocal(); renderAll(); closeSheet('billSheet'); showToast('Tersimpan');
+      if (sbClient && currentSession) await sbClient.from('ij12_bills').upsert({ ...rec, user_id: currentSession.user.id });
     }
 
     async function toggleBillPaid(id) {
-      const b = state.bills.find(x => x.id === id);
-      if (!b) return;
-      b.paid = !b.paid;
-      b.updated_at = new Date().toISOString();
-      saveLocal();
-      renderAll();
-      showToast(b.paid ? 'Ditandai Lunas' : 'Ditandai Belum Lunas');
-      if (sbClient) await sbClient.from('ij12_bills').upsert(b);
+      const b = state.bills.find(x=>x.id===id); if (!b) return;
+      b.paid = !b.paid; b.updated_at = new Date().toISOString();
+      saveLocal(); renderAll();
+      if (sbClient && currentSession) await sbClient.from('ij12_bills').upsert({ ...b, user_id: currentSession.user.id });
     }
 
     async function deleteCurrentBill() {
-      const id = document.getElementById('billId').value;
-      if (!id) return;
-      state.bills = state.bills.filter(x => x.id !== id);
-      saveLocal();
-      renderAll();
-      closeSheet('billSheet');
-      showToast('Tagihan dihapus');
-      if (sbClient) await sbClient.from('ij12_bills').delete().eq('id', id);
+      const id = document.getElementById('billId').value; if (!id) return;
+      state.bills = state.bills.filter(x=>x.id!==id);
+      saveLocal(); renderAll(); closeSheet('billSheet');
+      if (sbClient && currentSession) await sbClient.from('ij12_bills').delete().eq('id', id).eq('user_id', currentSession.user.id);
     }
 
-    // Edit Budget
     function openBudgetSheet(id) {
-      const b = state.budgets.find(x => x.id === id);
-      if (!b) return;
-      editingBudgetCat = b;
+      const b = state.budgets.find(x=>x.id===id); if (!b) return;
+      editingBudget = b;
       document.getElementById('budgetSheetTitle').textContent = 'Budget: ' + b.category;
       document.getElementById('budgetLimitInput').value = b.limit_amount;
       openSheet('budgetSheet');
     }
 
     async function saveBudget() {
-      if (!editingBudgetCat) return;
-      const val = Math.max(0, parseInt(document.getElementById('budgetLimitInput').value, 10) || 0);
-      editingBudgetCat.limit_amount = val;
-      editingBudgetCat.updated_at = new Date().toISOString();
-      saveLocal();
-      renderAll();
-      closeSheet('budgetSheet');
-      showToast('Batas budget diperbarui');
-      if (sbClient) await sbClient.from('ij12_budgets').upsert(editingBudgetCat);
+      if (!editingBudget) return;
+      editingBudget.limit_amount = Math.max(0, parseInt(document.getElementById('budgetLimitInput').value,10)||0);
+      editingBudget.updated_at = new Date().toISOString();
+      saveLocal(); renderAll(); closeSheet('budgetSheet'); showToast('Budget diperbarui');
+      if (sbClient && currentSession) await sbClient.from('ij12_budgets').upsert({ ...editingBudget, user_id: currentSession.user.id });
     }
 
-    // Export CSV
     function exportCSV() {
       const rows = [['Bulan','Tipe','Tanggal','Judul','Kategori','Nominal']];
-      getPeriodTransactions().forEach(t => rows.push([t.month, t.type, t.date, `"${t.title}"`, t.category, t.amount]));
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      getPeriodTransactions().forEach(t => rows.push([t.month,t.type,t.date,`"${t.title}"`,t.category,t.amount]));
+      const blob = new Blob([rows.map(r=>r.join(',')).join('\n')], { type:'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `IJ12_${getPeriodKey()}.csv`;
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = `IJ12_${getPeriodKey()}.csv`; a.click();
       URL.revokeObjectURL(url);
-      showToast('CSV diekspor');
     }
 
-    // Init
     document.getElementById('monthSelect').value = currentMonth;
     document.getElementById('yearSelect').value = currentYear;
-    document.getElementById('statusClock').textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     loadLocal();
     renderAll();
     initSupabase();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentSession) syncFromCloud(false);
+    });
   </script>
 </body>
 </html>
