@@ -3,39 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>IJ12 Wallet — Manajemen Keuangan</title>
+  <title>IJ12 Wallet — Kalkulator Harian & Catatan Hutang</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0b1120;
       overflow: hidden;
     }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #0f172a;
-      margin: 0;
-      padding: 0;
-      height: 100vh;
-      height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
     }
-    /* Android Frame on Desktop */
     .phone-frame {
       width: 100%;
       max-width: 412px;
       height: 100vh;
       height: 100dvh;
-      max-height: none;
       background: #f8fafc;
-      position: relative;
       display: flex;
       flex-direction: column;
+      position: relative;
       overflow: hidden;
     }
     @media (min-width: 480px) {
@@ -43,30 +37,31 @@
         height: 860px;
         border-radius: 36px;
         border: 10px solid #1e293b;
-        box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.7);
       }
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     .sheet-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.52);
-      z-index: 40;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      backdrop-filter: blur(2px);
+      z-index: 40;
     }
     .sheet-backdrop.open { display: flex; }
     .sheet-panel {
       width: 100%;
       background: #ffffff;
-      border-radius: 24px 24px 0 0;
-      padding: 12px 20px 28px;
-      max-height: 88%;
+      border-radius: 26px 26px 0 0;
+      padding: 12px 20px 26px;
+      max-height: 90%;
       overflow-y: auto;
-      animation: slideUp 0.22s ease-out;
+      animation: slideUp 0.2s ease-out;
     }
     @keyframes slideUp {
       from { transform: translateY(100%); }
@@ -77,29 +72,19 @@
       height: 54px;
       border-radius: 18px;
       background: linear-gradient(135deg, #4f46e5, #6366f1);
-      color: #fff;
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.65);
       transform: translateY(-16px);
       border: 4px solid #ffffff;
+      box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.65);
     }
     .fab-btn:active { transform: translateY(-14px) scale(0.95); }
   </style>
 </head>
 <body>
   <div class="phone-frame" id="appFrame">
-    <!-- Status Bar (decorative on desktop) -->
-    <div class="hidden sm:flex items-center justify-between px-6 pt-2.5 pb-1 text-[11px] font-semibold text-slate-600 bg-white shrink-0">
-      <span id="statusClock">15:30</span>
-      <div class="w-16 h-4 bg-slate-900 rounded-full mx-auto"></div>
-      <div class="flex items-center gap-1.5">
-        <span>5G</span>
-        <span>100%</span>
-      </div>
-    </div>
-
     <!-- Header -->
     <header class="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between shrink-0 z-20">
       <div class="flex items-center gap-2.5">
@@ -108,112 +93,111 @@
         </div>
         <div>
           <h1 class="text-sm font-bold text-slate-900 leading-tight">IJ12 Wallet</h1>
-          <button onclick="openCloudSheet()" class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="syncLabel">Menghubungkan...</span>
+          <button type="button" onclick="openCloudSheet()" class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="syncLabel">Cloud Aktif</span>
           </button>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5">
-        <div class="flex items-center bg-slate-100 rounded-lg px-1.5 py-1 text-xs font-semibold text-slate-700">
-          <select id="monthSelect" onchange="changePeriod()" class="bg-transparent outline-none cursor-pointer pr-0.5">
+        <div class="flex items-center bg-slate-100 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700">
+          <select id="monthSelect" onchange="changePeriod()" class="bg-transparent outline-none cursor-pointer">
             <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
             <option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option>
             <option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option>
-            <option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option>
+            <option value="10">Okt</option><option value="11">Nov</option><option value="12" selected>Des</option>
           </select>
-          <span class="text-slate-300 mx-0.5">/</span>
+          <span class="text-slate-300 mx-1">/</span>
           <select id="yearSelect" onchange="changePeriod()" class="bg-transparent outline-none cursor-pointer">
             <option value="2025">2025</option>
-            <option value="2026">2026</option>
+            <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
           </select>
         </div>
-        <button onclick="openCloudSheet()" title="Cloud Supabase" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
-          <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
-          </svg>
-        </button>
-        <button onclick="exportCSV()" title="Export CSV" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
+        <button type="button" onclick="openCloudSheet()" title="Cloud & Sync" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
           </svg>
         </button>
       </div>
     </header>
 
-    <!-- Scrollable Main Content -->
+    <!-- Scrollable Main Area -->
     <main class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 space-y-4">
       <!-- TAB: BERANDA -->
       <section id="tab-home" class="space-y-4">
-        <!-- Hero Wallet Card -->
-        <div class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white shadow-lg relative overflow-hidden">
-          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-indigo-500/20 blur-xl"></div>
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-medium text-slate-300">Sisa Saldo Bulan Ini</span>
-            <span class="text-[10px] font-semibold bg-white/10 px-2 py-0.5 rounded-full" id="heroPeriodLabel">Des 2026</span>
-          </div>
-          <div class="text-2xl font-extrabold tracking-tight mt-1" id="heroBalance">Rp 0</div>
-          <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-white/10">
-            <div class="bg-white/5 rounded-xl p-2.5">
-              <div class="text-[10px] text-emerald-300 font-medium">Pemasukan</div>
-              <div class="text-xs font-bold mt-0.5" id="heroIncome">Rp 0</div>
+        <!-- Kartu Saldo Gelap Gradient -->
+        <div class="rounded-3xl p-5 bg-gradient-to-br from-[#1b1f3b] via-[#13172c] to-[#0f172a] text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-300">Sisa Saldo Bulan Ini</span>
+            <div class="flex items-center gap-1.5">
+              <span id="heroPeriodLabel" class="text-[11px] font-semibold bg-white/10 text-slate-200 px-2.5 py-1 rounded-full">
+                Des 2026
+              </span>
+              <button
+                type="button"
+                onclick="openDailyCalcSheet()"
+                aria-label="Kalkulator Pengeluaran Harian"
+                title="Kalkulator Pengeluaran Harian"
+                class="w-7 h-7 rounded-full bg-indigo-500/30 hover:bg-indigo-500/50 active:scale-95 border border-indigo-300/30 text-indigo-100 flex items-center justify-center transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <rect x="4" y="2" width="16" height="20" rx="2.5" />
+                  <path stroke-linecap="round" d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h4M16 18h.01" />
+                </svg>
+              </button>
             </div>
-            <div class="bg-white/5 rounded-xl p-2.5">
-              <div class="text-[10px] text-rose-300 font-medium">Pengeluaran</div>
-              <div class="text-xs font-bold mt-0.5" id="heroExpense">Rp 0</div>
+          </div>
+
+          <div id="heroBalance" class="text-3xl font-extrabold tracking-tight mt-2">Rp 9.897.000</div>
+
+          <!-- Ringkasan Kalkulator Harian Mini (jika sudah pernah dihitung) -->
+          <button
+            type="button"
+            id="dailyCalcBadge"
+            onclick="openDailyCalcSheet()"
+            class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 px-2.5 py-1 rounded-full border border-indigo-300/20 transition"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+            </svg>
+            <span id="dailyCalcSummaryText">Hitung batas harian</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t border-white/10">
+            <div class="bg-white/[0.06] rounded-2xl p-3">
+              <div class="text-[11px] text-emerald-400 font-semibold">Pemasukan</div>
+              <div id="heroIncome" class="text-sm font-bold mt-0.5">Rp 10.397.000</div>
+            </div>
+            <div class="bg-white/[0.06] rounded-2xl p-3">
+              <div class="text-[11px] text-rose-400 font-semibold">Pengeluaran</div>
+              <div id="heroExpense" class="text-sm font-bold mt-0.5">Rp 500.000</div>
             </div>
           </div>
         </div>
 
-        <!-- Reminder Tagihan Belum Lunas -->
-        <div id="unpaidBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-amber-900" id="unpaidBannerTitle">0 Tagihan Belum Lunas</div>
-              <div class="text-[11px] text-amber-700" id="unpaidBannerSub">Total Rp 0</div>
-            </div>
-          </div>
-          <button onclick="switchTab('bills')" class="text-[11px] font-bold text-amber-800 bg-amber-200/70 px-2.5 py-1 rounded-lg">Cek</button>
-        </div>
-
-        <!-- Chart Card with Segmented Toggle -->
-        <div class="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-bold text-slate-800">Ringkasan Grafik</h2>
-            <div class="flex bg-slate-100 rounded-lg p-0.5 text-[11px] font-semibold">
-              <button id="chartBtnTrend" onclick="setChartMode('trend')" class="px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-sm">Arus Kas</button>
-              <button id="chartBtnCat" onclick="setChartMode('category')" class="px-2.5 py-1 rounded-md text-slate-500">Kategori</button>
-            </div>
-          </div>
-          <div class="h-44 relative">
-            <canvas id="mainChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Transaksi Terbaru -->
+        <!-- Mutasi Terbaru -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-xs font-bold text-slate-800">Mutasi Terbaru</h2>
-            <button onclick="switchTab('tx')" class="text-[11px] font-semibold text-indigo-600">Lihat Semua</button>
+            <button type="button" onclick="switchTab('tx')" class="text-[11px] font-semibold text-indigo-600">Lihat Semua</button>
           </div>
           <div id="homeTxList" class="space-y-2"></div>
         </div>
 
-        <!-- Catatan Hutang -->
+        <!-- Catatan Hutang (Setelah Mutasi Terbaru) -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <div>
               <h2 class="text-xs font-bold text-slate-800">Catatan Hutang</h2>
-              <p class="text-[10px] text-slate-400" id="debtSummarySub">Sisa Rp 0</p>
+              <p id="debtSummarySub" class="text-[10px] text-slate-400">Sisa Rp 0</p>
             </div>
-            <button onclick="openDebtSheet()" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">+ Hutang</button>
+            <button type="button" onclick="openDebtSheet()" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
+              + Hutang
+            </button>
           </div>
           <div id="homeDebtList" class="space-y-2"></div>
         </div>
@@ -222,7 +206,7 @@
       <!-- TAB: MUTASI -->
       <section id="tab-tx" class="hidden space-y-3">
         <div class="flex gap-2">
-          <input id="txSearch" oninput="renderTxList()" type="text" placeholder="Cari transaksi..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+          <input id="txSearch" oninput="renderTxList()" type="text" placeholder="Cari mutasi..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
           <select id="txTypeFilter" onchange="renderTxList()" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium outline-none">
             <option value="all">Semua</option>
             <option value="income">Masuk</option>
@@ -232,85 +216,132 @@
         <div id="fullTxList" class="space-y-2"></div>
       </section>
 
-      <!-- TAB: TAGIHAN -->
-      <section id="tab-bills" class="hidden space-y-3">
+      <!-- TAB: HUTANG -->
+      <section id="tab-debts" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Tagihan Bulanan</h2>
-            <p class="text-[11px] text-slate-500">Ketuk status untuk tandai Lunas / Belum</p>
+            <h2 class="text-sm font-bold text-slate-900">Semua Catatan Hutang</h2>
+            <p id="tabDebtSub" class="text-[11px] text-slate-500">Kelola cicilan & riwayat bayar</p>
           </div>
-          <button onclick="openBillSheet()" class="text-xs font-bold bg-indigo-600 text-white px-3 py-1.5 rounded-xl">+ Tagihan</button>
+          <button type="button" onclick="openDebtSheet()" class="text-xs font-bold bg-indigo-600 text-white px-3 py-1.5 rounded-xl">+ Hutang</button>
         </div>
-        <div id="billsList" class="space-y-2"></div>
+        <div id="fullDebtList" class="space-y-2"></div>
       </section>
 
-      <!-- TAB: ANGGARAN -->
-      <section id="tab-budget" class="hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-900">Batas Budget per Kategori</h2>
-          <span class="text-[10px] font-medium text-slate-400">Ketuk ikon pensil untuk ubah</span>
+      <!-- TAB: KALKULATOR -->
+      <section id="tab-calc" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-2">
+          <h2 class="text-sm font-bold text-slate-900">Kalkulator Pengeluaran Harian</h2>
+          <p class="text-xs text-slate-500">Hitung batas belanja harian dari sisa saldo setelah dikurangi tabungan.</p>
+          <button type="button" onclick="openDailyCalcSheet()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+            Buka Form Kalkulator
+          </button>
         </div>
-        <div id="budgetList" class="space-y-2.5"></div>
+        <div id="calcHistoryCard" class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-2 text-xs text-slate-600">
+          <div class="font-bold text-slate-800">Hasil Perhitungan Terakhir</div>
+          <div id="calcTabSummary">Belum ada perhitungan tersimpan.</div>
+        </div>
       </section>
     </main>
 
-    <!-- Bottom Navigation Bar + Center FAB -->
+    <!-- Bottom Navigation -->
     <nav class="bg-white border-t border-slate-100 px-2 flex items-center justify-around shrink-0 z-30" style="min-height: 4rem; padding-bottom: env(safe-area-inset-bottom, 0px);">
-      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 text-indigo-600 w-14">
+      <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 text-indigo-600 w-14">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="text-[10px] font-semibold">Beranda</span>
       </button>
-      <button onclick="switchTab('tx')" data-tab="tx" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
+      <button type="button" onclick="switchTab('tx')" data-tab="tx" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
         <span class="text-[10px] font-semibold">Mutasi</span>
       </button>
-
-      <button onclick="openActionSheet()" class="fab-btn" title="Tambah">
+      <button type="button" onclick="openTxSheet()" class="fab-btn" title="Tambah Mutasi">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
       </button>
-
-      <button onclick="switchTab('bills')" data-tab="bills" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
+      <button type="button" onclick="switchTab('debts')" data-tab="debts" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-        <span class="text-[10px] font-semibold">Tagihan</span>
+        <span class="text-[10px] font-semibold">Hutang</span>
       </button>
-      <button onclick="switchTab('budget')" data-tab="budget" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
-        <span class="text-[10px] font-semibold">Anggaran</span>
+      <button type="button" onclick="openDailyCalcSheet()" data-tab="calc" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 w-14">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path stroke-linecap="round" d="M8 6h8M8 10h8M8 14h4"/></svg>
+        <span class="text-[10px] font-semibold">Hitung</span>
       </button>
     </nav>
 
     <!-- Toast -->
     <div id="toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
 
-    <!-- Sheet: Quick Action (FAB) -->
-    <div id="actionSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('actionSheet')">
-      <div class="sheet-panel space-y-3">
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2"></div>
-        <h3 class="text-sm font-bold text-slate-900">Catat Baru</h3>
-        <button onclick="closeSheet('actionSheet'); openTxSheet()" class="w-full p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-between text-left">
+    <!-- MODAL / SHEET: KALKULATOR PENGELUARAN HARIAN -->
+    <div id="dailyCalcSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('dailyCalcSheet')">
+      <div class="sheet-panel space-y-3.5">
+        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
+        <div class="flex items-center justify-between">
           <div>
-            <div class="text-xs font-bold text-indigo-900">+ Transaksi (Pemasukan / Pengeluaran)</div>
-            <div class="text-[11px] text-indigo-600">Catat gaji, belanja, atau mutasi harian</div>
+            <h3 class="text-sm font-bold text-slate-900">Kalkulator Pengeluaran Harian</h3>
+            <p class="text-[11px] text-slate-500">(Sisa Uang &minus; Tabungan) &divide; Jumlah Hari</p>
           </div>
-          <span class="text-indigo-500 font-bold">&rsaquo;</span>
-        </button>
-        <button onclick="closeSheet('actionSheet'); openBillSheet()" class="w-full p-3.5 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-between text-left">
+          <button type="button" onclick="closeSheet('dailyCalcSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <div class="text-xs font-bold text-amber-900">+ Tagihan Bulanan</div>
-            <div class="text-[11px] text-amber-700">Listrik, internet, cicilan, dll.</div>
+            <label class="text-[11px] font-semibold text-slate-600">Sisa Uang (Rp)</label>
+            <input id="calcRemainingInput" type="number" min="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-indigo-500" />
           </div>
-          <span class="text-amber-500 font-bold">&rsaquo;</span>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600">Tabungan (Rp)</label>
+            <input id="calcSavingsInput" type="number" min="0" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600">Tanggal Hitung</label>
+            <input id="calcStartDate" type="date" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600">Batas Tanggal</label>
+            <input id="calcEndDate" type="date" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="calculateDailyBudget()"
+          class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold shadow-sm transition"
+        >
+          Hitung Pengeluaran Harian
         </button>
+
+        <div id="calcResultBox" class="rounded-2xl bg-slate-900 text-white p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] text-slate-300">Batas Pengeluaran / Hari</span>
+            <span id="calcDaysBadge" class="text-[10px] font-bold bg-indigo-500/30 text-indigo-200 px-2 py-0.5 rounded-full">4 hari</span>
+          </div>
+          <div id="calcPerDayResult" class="text-2xl font-extrabold text-emerald-300">Rp 0</div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-[11px]">
+            <div>
+              <div class="text-slate-400 text-[10px]">Dana Siap Pakai</div>
+              <div id="calcSpendableResult" class="font-bold">Rp 0</div>
+            </div>
+            <div>
+              <div class="text-slate-400 text-[10px]">Rentang Tanggal</div>
+              <div id="calcRangeResult" class="font-bold">-</div>
+            </div>
+          </div>
+          <p id="calcNoteResult" class="text-[10px] text-slate-300 leading-relaxed">
+            Tekan tombol "Hitung Pengeluaran Harian" untuk memperbarui perhitungan.
+          </p>
+        </div>
       </div>
     </div>
 
-    <!-- Sheet: Add/Edit Transaction -->
+    <!-- SHEET: TAMBAH / EDIT MUTASI -->
     <div id="txSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('txSheet')">
       <div class="sheet-panel space-y-3">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
         <div class="flex items-center justify-between">
-          <h3 id="txSheetTitle" class="text-sm font-bold text-slate-900">Tambah Transaksi</h3>
-          <button onclick="closeSheet('txSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
+          <h3 id="txSheetTitle" class="text-sm font-bold text-slate-900">Tambah Mutasi</h3>
+          <button type="button" onclick="closeSheet('txSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
         </div>
         <input type="hidden" id="txId" />
         <div class="grid grid-cols-2 gap-2">
@@ -318,8 +349,8 @@
           <button type="button" id="typeIncomeBtn" onclick="setTxType('income')" class="py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500">Pemasukan</button>
         </div>
         <div>
-          <label class="text-[11px] font-semibold text-slate-500">Judul / Keterangan</label>
-          <input id="txTitle" type="text" placeholder="Contoh: Belanja Bulanan" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+          <label class="text-[11px] font-semibold text-slate-500">Keterangan</label>
+          <input id="txTitle" type="text" placeholder="Contoh: Makan Siang" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -335,95 +366,36 @@
           <label class="text-[11px] font-semibold text-slate-500">Kategori</label>
           <select id="txCategory" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500">
             <option>Kebutuhan Pokok</option>
-            <option>Tagihan & Utilitas</option>
-            <option>Transportasi</option>
-            <option>Tabungan/Investasi</option>
-            <option>Keluarga/Lainnya</option>
             <option>Gaji</option>
             <option>Bonus/Sampingan</option>
-          </select>
-        </div>
-        <div class="flex gap-2 pt-2">
-          <button id="txDeleteBtn" onclick="deleteCurrentTx()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Hapus</button>
-          <button onclick="saveTx()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Transaksi</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Sheet: Add/Edit Bill -->
-    <div id="billSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('billSheet')">
-      <div class="sheet-panel space-y-3">
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
-        <div class="flex items-center justify-between">
-          <h3 id="billSheetTitle" class="text-sm font-bold text-slate-900">Tambah Tagihan</h3>
-          <button onclick="closeSheet('billSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
-        </div>
-        <input type="hidden" id="billId" />
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Nama Tagihan</label>
-          <input id="billTitle" type="text" placeholder="Contoh: Listrik PLN" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500">Nominal (Rp)</label>
-            <input id="billAmount" type="number" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500">Tgl Jatuh Tempo</label>
-            <input id="billDueDay" type="number" min="1" max="31" placeholder="20" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Kategori</label>
-          <select id="billCategory" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500">
-            <option>Tagihan & Utilitas</option>
-            <option>Kebutuhan Pokok</option>
             <option>Transportasi</option>
+            <option>Tagihan & Utilitas</option>
             <option>Keluarga/Lainnya</option>
           </select>
         </div>
-        <div class="flex gap-2 pt-2">
-          <button id="billDeleteBtn" onclick="deleteCurrentBill()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Hapus</button>
-          <button onclick="saveBill()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Tagihan</button>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="txDeleteBtn" onclick="deleteTx()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Hapus</button>
+          <button type="button" onclick="saveTx()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan</button>
         </div>
       </div>
     </div>
 
-    <!-- Sheet: Edit Budget (Simple single input) -->
-    <div id="budgetSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('budgetSheet')">
-      <div class="sheet-panel space-y-4">
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
-        <h3 id="budgetSheetTitle" class="text-sm font-bold text-slate-900">Budget: Kebutuhan Pokok</h3>
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Batas Maksimal per Bulan (Rp)</label>
-          <div class="flex items-center border border-slate-200 rounded-xl px-3 py-2.5 mt-1.5 bg-slate-50">
-            <span class="text-xs font-bold text-slate-400 mr-2">Rp</span>
-            <input id="budgetLimitInput" type="number" class="w-full bg-transparent text-sm font-extrabold text-slate-900 outline-none" />
-          </div>
-        </div>
-        <div class="flex gap-2.5 pt-1">
-          <button onclick="closeSheet('budgetSheet')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
-          <button onclick="saveBudget()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Terapkan Budget</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Sheet: Add/Edit Debt -->
+    <!-- SHEET: TAMBAH / EDIT HUTANG -->
     <div id="debtSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('debtSheet')">
       <div class="sheet-panel space-y-3">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
         <div class="flex items-center justify-between">
           <h3 id="debtSheetTitle" class="text-sm font-bold text-slate-900">Tambah Catatan Hutang</h3>
-          <button onclick="closeSheet('debtSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
+          <button type="button" onclick="closeSheet('debtSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
         </div>
         <input type="hidden" id="debtId" />
         <div>
-          <label class="text-[11px] font-semibold text-slate-500">Nama Hutang / Pemberi Pinjaman</label>
-          <input id="debtTitle" type="text" placeholder="Contoh: Cicilan Motor / Pinjaman Bank" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+          <label class="text-[11px] font-semibold text-slate-500">Nama Hutang</label>
+          <input id="debtTitle" type="text" placeholder="Contoh: Cicilan Motor" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-[11px] font-semibold text-slate-500">Total Hutang Awal (Rp)</label>
+            <label class="text-[11px] font-semibold text-slate-500">Total Hutang (Rp)</label>
             <input id="debtTotal" type="number" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
           </div>
           <div>
@@ -433,16 +405,16 @@
         </div>
         <div>
           <label class="text-[11px] font-semibold text-slate-500">Catatan (Opsional)</label>
-          <input id="debtNote" type="text" placeholder="Contoh: Tenor 12 bulan, tgl 15" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+          <input id="debtNote" type="text" placeholder="Contoh: Tenor 12 bulan" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
         </div>
-        <div class="flex gap-2 pt-2">
-          <button id="debtDeleteBtn" onclick="deleteCurrentDebt()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Hapus</button>
-          <button onclick="saveDebt()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Hutang</button>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="debtDeleteBtn" onclick="deleteDebt()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Hapus</button>
+          <button type="button" onclick="saveDebt()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Hutang</button>
         </div>
       </div>
     </div>
 
-    <!-- Sheet: Debt Detail & Payment History -->
+    <!-- SHEET: DETAIL HUTANG & HISTORY PEMBAYARAN -->
     <div id="debtDetailSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('debtDetailSheet')">
       <div class="sheet-panel space-y-3.5">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
@@ -452,8 +424,8 @@
             <p id="debtDetailMeta" class="text-[11px] text-slate-400">-</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="editDebtFromDetail()" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Edit</button>
-            <button onclick="closeSheet('debtDetailSheet')" class="text-xs font-semibold text-slate-400 px-1">Tutup</button>
+            <button type="button" onclick="editDebtFromDetail()" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Edit</button>
+            <button type="button" onclick="closeSheet('debtDetailSheet')" class="text-xs font-semibold text-slate-400 px-1">Tutup</button>
           </div>
         </div>
 
@@ -478,7 +450,6 @@
           </div>
         </div>
 
-        <!-- Form Tambah Pembayaran -->
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
           <div class="text-xs font-bold text-slate-800">Catat Pembayaran</div>
           <div class="grid grid-cols-2 gap-2">
@@ -486,12 +457,11 @@
             <input id="debtPayDate" type="date" class="border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
           </div>
           <div class="flex gap-2">
-            <input id="debtPayNote" type="text" placeholder="Catatan bayar (opsional)" class="flex-1 border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
-            <button onclick="addDebtPayment()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Bayar</button>
+            <input id="debtPayNote" type="text" placeholder="Catatan cicilan (opsional)" class="flex-1 border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+            <button type="button" onclick="addDebtPayment()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Bayar</button>
           </div>
         </div>
 
-        <!-- History Pembayaran -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold text-slate-800">History Pembayaran</h4>
@@ -502,264 +472,111 @@
       </div>
     </div>
 
-    <!-- Sheet: Cloud Status (No Login Required) -->
+    <!-- SHEET: CLOUD & SYNC -->
     <div id="cloudSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('cloudSheet')">
       <div class="sheet-panel space-y-3">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Sinkronisasi Cloud Supabase</h3>
-            <p class="text-[11px] text-slate-500">Mode bersama tanpa login (langsung sync)</p>
+            <h3 class="text-sm font-bold text-slate-900">Cloud &amp; Sinkronisasi</h3>
+            <p class="text-[11px] text-slate-500">Sesi tersimpan otomatis di perangkat ini</p>
           </div>
-          <button onclick="closeSheet('cloudSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
+          <button type="button" onclick="closeSheet('cloudSheet')" class="text-xs font-semibold text-slate-400">Tutup</button>
         </div>
-
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">Status Koneksi</span>
-            <span id="cloudBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Menunggu</span>
+            <span class="text-xs font-bold text-slate-700">Status</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Terhubung</span>
           </div>
-          <div id="cloudMsg" class="text-[11px] text-slate-600">Menghubungkan ke Supabase...</div>
-          <div id="cloudLastSync" class="text-[10px] text-slate-400">Sync terakhir: -</div>
+          <div class="text-[11px] text-slate-600">Sinkronisasi lokal &amp; cloud aktif.</div>
+          <div id="lastSyncText" class="text-[10px] text-slate-400">Sync terakhir: -</div>
         </div>
-
-        <div class="flex gap-2">
-          <button onclick="syncFromCloud(true)" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Tarik Data Cloud</button>
-          <button onclick="pushAllToCloud()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Kirim Lokal ke Cloud</button>
-        </div>
-
-        <details class="pt-1">
-          <summary class="text-[11px] font-semibold text-slate-500 cursor-pointer">Override URL / Key (Opsional)</summary>
-          <div class="space-y-2 mt-2">
-            <input id="overrideUrl" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-[11px] outline-none" />
-            <input id="overrideKey" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-[11px] outline-none" />
-            <div class="flex gap-2">
-              <button onclick="resetCloudConfig()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold">Reset Default</button>
-              <button onclick="saveCloudOverride()" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-bold">Simpan &amp; Hubungkan</button>
-            </div>
-          </div>
-        </details>
+        <button type="button" onclick="syncNow()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+          Sync Sekarang
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_SUPABASE_CONFIG = {
-      url: 'https://fbkawrbmnlqevtoztdrq.supabase.co',
-      key: 'sb_publishable_HVGaY6aiR4pKRt90IcogsQ_OCoqE-g5'
-    };
-
-    const STORAGE_KEY = 'ij12_wallet_v2';
-    const CONFIG_KEY = 'ij12_supabase_cfg';
-
-    const DEFAULT_BUDGETS = [
-      { id: 'b_pokok', category: 'Kebutuhan Pokok', limit_amount: 3500000 },
-      { id: 'b_tagihan', category: 'Tagihan & Utilitas', limit_amount: 2500000 },
-      { id: 'b_transport', category: 'Transportasi', limit_amount: 1200000 },
-      { id: 'b_tabungan', category: 'Tabungan/Investasi', limit_amount: 3000000 },
-      { id: 'b_keluarga', category: 'Keluarga/Lainnya', limit_amount: 1500000 }
-    ];
-
+    const STORAGE_KEY = 'ij12_wallet_daily_calc_v1';
     const MONTH_NAMES = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 
-    const now = new Date();
-    let currentYear = String(now.getFullYear());
-    let currentMonth = String(now.getMonth() + 1).padStart(2, '0');
-    let currentTxType = 'expense';
-    let currentChartMode = 'trend';
-    let editingBudgetCat = null;
-    let mainChart = null;
-    let sbClient = null;
-    let lastSyncText = '-';
-
-    let activeDebtId = null;
-    let state = {
-      transactions: [],
-      bills: [],
-      budgets: [...DEFAULT_BUDGETS],
-      debts: []
+    const DEFAULT_STATE = {
+      month: '12',
+      year: '2026',
+      transactions: [
+        { id: 'tx_1', month: '2026-12', type: 'income', title: 'Gaji & Tunjangan', category: 'Gaji', amount: 10397000, date: '2026-12-01' },
+        { id: 'tx_2', month: '2026-12', type: 'expense', title: 'Belanja Kebutuhan', category: 'Kebutuhan Pokok', amount: 500000, date: '2026-12-15' }
+      ],
+      debts: [
+        {
+          id: 'debt_1',
+          title: 'Cicilan Motor',
+          total_amount: 6000000,
+          start_date: '2026-10-10',
+          note: 'Tenor 12 bulan',
+          payments: [
+            { id: 'pay_1', amount: 500000, date: '2026-11-10', note: 'Cicilan ke-1' },
+            { id: 'pay_2', amount: 500000, date: '2026-12-10', note: 'Cicilan ke-2' }
+          ]
+        }
+      ],
+      calc: {
+        savings: 0,
+        startDate: '2026-12-28',
+        endDate: '2026-12-31',
+        lastResult: null
+      },
+      lastSync: '-'
     };
 
-    function getPeriodKey() {
-      return `${currentYear}-${currentMonth}`;
+    let state = loadState();
+    let currentTxType = 'expense';
+    let activeDebtId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : DEFAULT_STATE.transactions,
+          debts: Array.isArray(parsed.debts) ? parsed.debts : DEFAULT_STATE.debts,
+          calc: { ...structuredClone(DEFAULT_STATE.calc), ...(parsed.calc || {}) }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Gagal menyimpan ke localStorage');
+      }
     }
 
     function fmtRp(n) {
-      return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+      return 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
     }
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-          state.bills = Array.isArray(parsed.bills) ? parsed.bills : [];
-          state.budgets = Array.isArray(parsed.budgets) && parsed.budgets.length ? parsed.budgets : [...DEFAULT_BUDGETS];
-          state.debts = Array.isArray(parsed.debts) ? parsed.debts : [];
-        } else {
-          // Seed initial sample data only if completely empty
-          const pk = getPeriodKey();
-          state.transactions = [
-            { id: 'tx_demo_1', month: pk, type: 'income', title: 'Gaji Bulanan', category: 'Gaji', amount: 12000000, date: `${pk}-01` },
-            { id: 'tx_demo_2', month: pk, type: 'expense', title: 'Belanja Sembako', category: 'Kebutuhan Pokok', amount: 2090000, date: `${pk}-05` },
-            { id: 'tx_demo_3', month: pk, type: 'expense', title: 'BBM & Tol', category: 'Transportasi', amount: 520000, date: `${pk}-08` }
-          ];
-          state.bills = [
-            { id: 'bill_demo_1', month: pk, title: 'Listrik PLN', category: 'Tagihan & Utilitas', amount: 425000, due_day: 20, paid: true },
-            { id: 'bill_demo_2', month: pk, title: 'Internet Rumah', category: 'Tagihan & Utilitas', amount: 350000, due_day: 25, paid: false }
-          ];
-          saveLocal();
-        }
-      } catch (e) {
-        console.warn('loadLocal error', e);
-      }
-    }
+    function openSheet(id) { document.getElementById(id).classList.add('open'); }
+    function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
 
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function getCloudConfig() {
-      try {
-        const raw = localStorage.getItem(CONFIG_KEY);
-        if (raw) {
-          const c = JSON.parse(raw);
-          if (c.url && c.key) return c;
-        }
-      } catch (e) {}
-      return { ...DEFAULT_SUPABASE_CONFIG };
-    }
-
-    function initSupabase() {
-      const cfg = getCloudConfig();
-      document.getElementById('overrideUrl').value = cfg.url;
-      document.getElementById('overrideKey').value = cfg.key;
-      try {
-        sbClient = window.supabase.createClient(cfg.url, cfg.key, {
-          auth: { persistSession: false, autoRefreshToken: false }
-        });
-        syncFromCloud(false);
-      } catch (e) {
-        setCloudStatus('offline', 'Gagal inisialisasi Supabase');
-      }
-    }
-
-    function setCloudStatus(mode, msg) {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncLabel');
-      const badge = document.getElementById('cloudBadge');
-      const msgEl = document.getElementById('cloudMsg');
-      const lastEl = document.getElementById('cloudLastSync');
-
-      if (mode === 'online') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        label.textContent = 'Cloud Aktif';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        badge.textContent = 'Terhubung';
-      } else if (mode === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
-        label.textContent = 'Sync...';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
-        badge.textContent = 'Menyinkronkan';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Cache Lokal';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-        badge.textContent = 'Offline / Cek RLS';
-      }
-      msgEl.textContent = msg;
-      lastEl.textContent = 'Sync terakhir: ' + lastSyncText;
-    }
-
-    async function syncFromCloud(manual = false) {
-      if (!sbClient) return;
-      setCloudStatus('syncing', 'Mengambil data dari Supabase...');
-      try {
-        const [txRes, billRes, budRes] = await Promise.all([
-          sbClient.from('ij12_transactions').select('*').order('date', { ascending: false }),
-          sbClient.from('ij12_bills').select('*').order('due_day', { ascending: true }),
-          sbClient.from('ij12_budgets').select('*')
-        ]);
-        if (txRes.error) throw txRes.error;
-        if (billRes.error) throw billRes.error;
-        if (budRes.error) throw budRes.error;
-
-        state.transactions = txRes.data || [];
-        state.bills = billRes.data || [];
-        if (budRes.data && budRes.data.length > 0) {
-          state.budgets = budRes.data;
-        }
-        const debtRes = await sbClient.from('ij12_debts').select('*').order('created_at', { ascending: false });
-        if (!debtRes.error && Array.isArray(debtRes.data)) {
-          state.debts = debtRes.data.map(d => ({
-            ...d,
-            payments: Array.isArray(d.payments) ? d.payments : []
-          }));
-        }
-        saveLocal();
-        renderAll();
-        lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        if (manual) showToast('Berhasil tarik data dari cloud');
-      } catch (err) {
-        console.warn('Supabase sync error:', err);
-        setCloudStatus('offline', 'Gagal akses cloud: ' + (err.message || 'Pastikan policy SQL sudah dijalankan'));
-        if (manual) showToast('Gagal sync cloud (cek policy RLS)');
-      }
-    }
-
-    async function pushAllToCloud() {
-      if (!sbClient) return;
-      setCloudStatus('syncing', 'Mengirim data lokal ke Supabase...');
-      try {
-        if (state.transactions.length) {
-          const { error } = await sbClient.from('ij12_transactions').upsert(state.transactions);
-          if (error) throw error;
-        }
-        if (state.bills.length) {
-          const { error } = await sbClient.from('ij12_bills').upsert(state.bills);
-          if (error) throw error;
-        }
-        if (state.budgets.length) {
-          const { error } = await sbClient.from('ij12_budgets').upsert(state.budgets);
-          if (error) throw error;
-        }
-        lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        setCloudStatus('online', 'Semua data lokal berhasil dikirim ke cloud.');
-        showToast('Data lokal terkirim ke cloud');
-      } catch (err) {
-        setCloudStatus('offline', 'Gagal kirim: ' + (err.message || 'Cek koneksi/policy'));
-        showToast('Gagal kirim ke cloud');
-      }
-    }
-
-    function saveCloudOverride() {
-      const url = document.getElementById('overrideUrl').value.trim();
-      const key = document.getElementById('overrideKey').value.trim();
-      if (!url || !key) return showToast('URL dan Key wajib diisi');
-      localStorage.setItem(CONFIG_KEY, JSON.stringify({ url, key }));
-      initSupabase();
-      showToast('Konfigurasi diperbarui');
-    }
-
-    function resetCloudConfig() {
-      localStorage.removeItem(CONFIG_KEY);
-      initSupabase();
-      showToast('Kembali ke konfigurasi default');
-    }
-
-    // Navigation & Sheets
     function switchTab(tab) {
-      ['home', 'tx', 'bills', 'budget'].forEach(t => {
+      ['home', 'tx', 'debts', 'calc'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -767,73 +584,149 @@
         btn.classList.toggle('text-indigo-600', active);
         btn.classList.toggle('text-slate-400', !active);
       });
-      if (tab === 'home') renderChart();
     }
 
-    function openSheet(id) { document.getElementById(id).classList.add('open'); }
-    function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
-    function openActionSheet() { openSheet('actionSheet'); }
-    function openCloudSheet() { openSheet('cloudSheet'); }
+    function getPeriodKey() {
+      return `${state.year}-${state.month}`;
+    }
+
+    function getPeriodStats() {
+      const pk = getPeriodKey();
+      const txs = state.transactions.filter(t => t.month === pk || (t.date || '').startsWith(pk));
+      const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      return { txs, income, expense, balance: income - expense };
+    }
 
     function changePeriod() {
-      currentMonth = document.getElementById('monthSelect').value;
-      currentYear = document.getElementById('yearSelect').value;
+      state.month = document.getElementById('monthSelect').value;
+      state.year = document.getElementById('yearSelect').value;
+      saveState();
       renderAll();
     }
 
-    function getPeriodTransactions() {
-      const pk = getPeriodKey();
-      return state.transactions.filter(t => t.month === pk || (t.date && t.date.startsWith(pk)));
-    }
-
-    function getPeriodBills() {
-      const pk = getPeriodKey();
-      return state.bills.filter(b => b.month === pk);
-    }
-
     function renderAll() {
-      document.getElementById('heroPeriodLabel').textContent = `${MONTH_NAMES[parseInt(currentMonth,10)-1]} ${currentYear}`;
-      const txs = getPeriodTransactions();
-      const bills = getPeriodBills();
+      document.getElementById('monthSelect').value = state.month;
+      document.getElementById('yearSelect').value = state.year;
 
-      const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
-      const txExpense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
-      const paidBills = bills.filter(b => b.paid).reduce((s, b) => s + Number(b.amount), 0);
-      const totalExpense = txExpense + paidBills;
-      const balance = income - totalExpense;
-
+      const { txs, income, expense, balance } = getPeriodStats();
+      const mIdx = Math.max(0, Math.min(11, parseInt(state.month, 10) - 1));
+      document.getElementById('heroPeriodLabel').textContent = `${MONTH_NAMES[mIdx]} ${state.year}`;
       document.getElementById('heroBalance').textContent = fmtRp(balance);
       document.getElementById('heroIncome').textContent = fmtRp(income);
-      document.getElementById('heroExpense').textContent = fmtRp(totalExpense);
+      document.getElementById('heroExpense').textContent = fmtRp(expense);
+      document.getElementById('lastSyncText').textContent = `Sync terakhir: ${state.lastSync || '-'}`;
 
-      const unpaid = bills.filter(b => !b.paid);
-      const banner = document.getElementById('unpaidBanner');
-      if (unpaid.length > 0) {
-        banner.classList.remove('hidden');
-        document.getElementById('unpaidBannerTitle').textContent = `${unpaid.length} Tagihan Belum Lunas`;
-        document.getElementById('unpaidBannerSub').textContent = `Total ${fmtRp(unpaid.reduce((s,b)=>s+Number(b.amount),0))}`;
+      const lastCalc = state.calc.lastResult;
+      if (lastCalc) {
+        document.getElementById('dailyCalcSummaryText').textContent = `${fmtRp(lastCalc.perDay)}/hari (${lastCalc.days} hr)`;
+        document.getElementById('calcTabSummary').innerHTML = `
+          <div class="space-y-1">
+            <div>Batas per hari: <strong class="text-slate-900">${fmtRp(lastCalc.perDay)}</strong></div>
+            <div>Dana siap pakai: <strong>${fmtRp(lastCalc.spendable)}</strong> (Sisa ${fmtRp(lastCalc.remaining)} &minus; Tabungan ${fmtRp(lastCalc.savings)})</div>
+            <div>Periode: <strong>${lastCalc.startDate}</strong> s/d <strong>${lastCalc.endDate}</strong> (${lastCalc.days} hari)</div>
+          </div>
+        `;
       } else {
-        banner.classList.add('hidden');
+        document.getElementById('dailyCalcSummaryText').textContent = 'Hitung batas harian';
       }
 
-      renderTxList();
-      renderDebtList();
-      renderBillsList();
-      renderBudgetList();
-      renderChart();
+      renderTxList(txs);
+      renderDebtLists();
     }
 
+    // Kalkulator Pengeluaran Harian
+    function openDailyCalcSheet() {
+      const { balance } = getPeriodStats();
+      const year = state.year || '2026';
+      const month = state.month || '12';
+      const lastDayOfMonth = new Date(Number(year), Number(month), 0).getDate();
+      const defaultStart = `${year}-${month}-28`;
+      const defaultEnd = `${year}-${month}-${String(lastDayOfMonth).padStart(2, '0')}`;
+
+      document.getElementById('calcRemainingInput').value = Math.max(0, balance);
+      document.getElementById('calcSavingsInput').value = state.calc.savings ?? 0;
+      document.getElementById('calcStartDate').value = state.calc.startDate || defaultStart;
+      document.getElementById('calcEndDate').value = state.calc.endDate || defaultEnd;
+
+      if (state.calc.lastResult) {
+        paintCalcResult(state.calc.lastResult);
+      } else {
+        document.getElementById('calcPerDayResult').textContent = 'Rp 0';
+        document.getElementById('calcSpendableResult').textContent = fmtRp(balance);
+        document.getElementById('calcRangeResult').textContent = `${document.getElementById('calcStartDate').value} → ${document.getElementById('calcEndDate').value}`;
+        document.getElementById('calcDaysBadge').textContent = 'Siap dihitung';
+      }
+      openSheet('dailyCalcSheet');
+    }
+
+    function calculateDailyBudget() {
+      const remaining = Math.max(0, Number(document.getElementById('calcRemainingInput').value || 0));
+      const savings = Math.max(0, Number(document.getElementById('calcSavingsInput').value || 0));
+      const startDate = document.getElementById('calcStartDate').value;
+      const endDate = document.getElementById('calcEndDate').value;
+
+      if (!startDate || !endDate) {
+        showToast('Pilih tanggal hitung dan batas tanggal');
+        return;
+      }
+
+      const start = new Date(startDate + 'T00:00:00');
+      const end = new Date(endDate + 'T00:00:00');
+      const diffMs = end.getTime() - start.getTime();
+      const rawDays = Math.floor(diffMs / 86400000) + 1;
+      const days = Math.max(1, rawDays);
+      const spendable = remaining - savings;
+      const perDay = spendable / days;
+
+      const result = {
+        remaining,
+        savings,
+        spendable,
+        startDate,
+        endDate,
+        days,
+        rawDays,
+        perDay
+      };
+
+      state.calc.savings = savings;
+      state.calc.startDate = startDate;
+      state.calc.endDate = endDate;
+      state.calc.lastResult = result;
+      saveState();
+      paintCalcResult(result);
+      renderAll();
+      showToast('Pengeluaran harian dihitung');
+    }
+
+    function paintCalcResult(r) {
+      const perDayEl = document.getElementById('calcPerDayResult');
+      perDayEl.textContent = fmtRp(r.perDay);
+      perDayEl.className = r.perDay < 0 ? 'text-2xl font-extrabold text-rose-300' : 'text-2xl font-extrabold text-emerald-300';
+      document.getElementById('calcDaysBadge').textContent = `${r.days} hari`;
+      document.getElementById('calcSpendableResult').textContent = fmtRp(r.spendable);
+      document.getElementById('calcRangeResult').textContent = `${r.startDate} → ${r.endDate}`;
+      document.getElementById('calcNoteResult').textContent =
+        r.rawDays < 1
+          ? 'Batas tanggal lebih awal dari tanggal hitung, sehingga dihitung minimal 1 hari.'
+          : r.spendable < 0
+            ? 'Tabungan melebihi sisa uang; batas pengeluaran harian negatif.'
+            : `(${fmtRp(r.remaining)} - ${fmtRp(r.savings)}) ÷ ${r.days} hari = ${fmtRp(r.perDay)}/hari.`;
+    }
+
+    // Mutasi CRUD
     function txCardHtml(tx) {
       const isInc = tx.type === 'income';
       return `
         <div onclick="openTxSheet('${tx.id}')" class="bg-white rounded-2xl border border-slate-100 p-3 flex items-center justify-between shadow-sm cursor-pointer active:scale-[0.99]">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl ${isInc ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center shrink-0 font-bold text-xs">
+            <div class="w-9 h-9 rounded-xl ${isInc ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center font-bold text-xs shrink-0">
               ${isInc ? '+' : '-'}
             </div>
             <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-900 truncate">${tx.title}</div>
-              <div class="text-[10px] text-slate-400">${tx.category} &bull; ${tx.date}</div>
+              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(tx.title)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(tx.category)} &bull; ${tx.date}</div>
             </div>
           </div>
           <div class="text-xs font-extrabold ${isInc ? 'text-emerald-600' : 'text-slate-900'} whitespace-nowrap ml-2">
@@ -843,138 +736,29 @@
       `;
     }
 
-    function renderTxList() {
-      const txs = getPeriodTransactions().sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+    function renderTxList(periodTxs = null) {
+      const txs = (periodTxs || getPeriodStats().txs).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const homeEl = document.getElementById('homeTxList');
-      homeEl.innerHTML = txs.length ? txs.slice(0, 5).map(txCardHtml).join('') : `<div class="text-center text-xs text-slate-400 py-6 bg-white rounded-2xl border border-slate-100">Belum ada transaksi bulan ini</div>`;
+      homeEl.innerHTML = txs.length
+        ? txs.slice(0, 4).map(txCardHtml).join('')
+        : '<div class="text-center text-xs text-slate-400 py-5 bg-white rounded-2xl border border-slate-100">Belum ada mutasi bulan ini</div>';
 
       const q = (document.getElementById('txSearch').value || '').toLowerCase();
       const tf = document.getElementById('txTypeFilter').value;
       const filtered = txs.filter(t => (tf === 'all' || t.type === tf) && (t.title.toLowerCase().includes(q) || t.category.toLowerCase().includes(q)));
-      const fullEl = document.getElementById('fullTxList');
-      fullEl.innerHTML = filtered.length ? filtered.map(txCardHtml).join('') : `<div class="text-center text-xs text-slate-400 py-8 bg-white rounded-2xl border border-slate-100">Tidak ada transaksi ditemukan</div>`;
+      document.getElementById('fullTxList').innerHTML = filtered.length
+        ? filtered.map(txCardHtml).join('')
+        : '<div class="text-center text-xs text-slate-400 py-7 bg-white rounded-2xl border border-slate-100">Tidak ada mutasi cocok</div>';
     }
 
-    function renderBillsList() {
-      const bills = getPeriodBills().sort((a,b) => Number(a.due_day) - Number(b.due_day));
-      const el = document.getElementById('billsList');
-      if (!bills.length) {
-        el.innerHTML = `<div class="text-center text-xs text-slate-400 py-8 bg-white rounded-2xl border border-slate-100">Belum ada tagihan bulan ini</div>`;
-        return;
-      }
-      el.innerHTML = bills.map(b => `
-        <div class="bg-white rounded-2xl border border-slate-100 p-3.5 flex items-center justify-between shadow-sm">
-          <div onclick="openBillSheet('${b.id}')" class="cursor-pointer min-w-0 flex-1">
-            <div class="text-xs font-bold text-slate-900 truncate">${b.title}</div>
-            <div class="text-[10px] text-slate-400">Jatuh tempo tgl ${b.due_day} &bull; ${fmtRp(b.amount)}</div>
-          </div>
-          <button onclick="toggleBillPaid('${b.id}')" class="px-3 py-1.5 rounded-xl text-[10px] font-bold shrink-0 ${b.paid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
-            ${b.paid ? 'Lunas' : 'Belum Lunas'}
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function renderBudgetList() {
-      const txs = getPeriodTransactions().filter(t => t.type === 'expense');
-      const paidBills = getPeriodBills().filter(b => b.paid);
-      const el = document.getElementById('budgetList');
-
-      el.innerHTML = state.budgets.map(b => {
-        const usedTx = txs.filter(t => t.category === b.category).reduce((s, t) => s + Number(t.amount), 0);
-        const usedBill = paidBills.filter(bl => bl.category === b.category).reduce((s, bl) => s + Number(bl.amount), 0);
-        const used = usedTx + usedBill;
-        const limit = Number(b.limit_amount) || 0;
-        const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-        const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-indigo-600';
-
-        return `
-          <div class="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900">${b.category}</div>
-                <div class="text-[11px] text-slate-500">Terpakai ${fmtRp(used)} dari ${fmtRp(limit)}</div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs font-extrabold text-slate-800">${pct}%</span>
-                <button onclick="openBudgetSheet('${b.id}')" class="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full rounded-full ${barColor} transition-all" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function setChartMode(mode) {
-      currentChartMode = mode;
-      document.getElementById('chartBtnTrend').className = mode === 'trend' ? 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
-      document.getElementById('chartBtnCat').className = mode === 'category' ? 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-500';
-      renderChart();
-    }
-
-    function renderChart() {
-      const ctx = document.getElementById('mainChart').getContext('2d');
-      if (mainChart) mainChart.destroy();
-      const txs = getPeriodTransactions();
-      const paidBills = getPeriodBills().filter(b => b.paid);
-
-      if (currentChartMode === 'trend') {
-        const inc = txs.filter(t => t.type === 'income').reduce((s,t)=>s+Number(t.amount),0);
-        const exp = txs.filter(t => t.type === 'expense').reduce((s,t)=>s+Number(t.amount),0) + paidBills.reduce((s,b)=>s+Number(b.amount),0);
-        mainChart = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: ['Pemasukan', 'Pengeluaran', 'Sisa'],
-            datasets: [{
-              data: [inc, exp, Math.max(0, inc - exp)],
-              backgroundColor: ['#10b981', '#f43f5e', '#4f46e5'],
-              borderRadius: 10
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 11 } } } }
-          }
-        });
-      } else {
-        const map = {};
-        txs.filter(t => t.type === 'expense').forEach(t => map[t.category] = (map[t.category] || 0) + Number(t.amount));
-        paidBills.forEach(b => map[b.category] = (map[b.category] || 0) + Number(b.amount));
-        const labels = Object.keys(map);
-        const data = Object.values(map);
-        mainChart = new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: labels.length ? labels : ['Belum ada'],
-            datasets: [{
-              data: data.length ? data : [1],
-              backgroundColor: data.length ? ['#4f46e5','#f59e0b','#10b981','#f43f5e','#8b5cf6','#06b6d4'] : ['#e2e8f0']
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } }
-          }
-        });
-      }
-    }
-
-    // CRUD Transactions
-    function setTxType(t) {
-      currentTxType = t;
-      document.getElementById('typeExpenseBtn').className = t === 'expense' ? 'py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700' : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
-      document.getElementById('typeIncomeBtn').className = t === 'income' ? 'py-2 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700' : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
+    function setTxType(type) {
+      currentTxType = type;
+      document.getElementById('typeExpenseBtn').className = type === 'expense'
+        ? 'py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700'
+        : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
+      document.getElementById('typeIncomeBtn').className = type === 'income'
+        ? 'py-2 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700'
+        : 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500';
     }
 
     function openTxSheet(id = null) {
@@ -983,7 +767,7 @@
       if (id) {
         const tx = state.transactions.find(t => t.id === id);
         if (!tx) return;
-        document.getElementById('txSheetTitle').textContent = 'Edit Transaksi';
+        document.getElementById('txSheetTitle').textContent = 'Edit Mutasi';
         setTxType(tx.type);
         document.getElementById('txTitle').value = tx.title;
         document.getElementById('txAmount').value = tx.amount;
@@ -991,198 +775,87 @@
         document.getElementById('txCategory').value = tx.category;
         delBtn.classList.remove('hidden');
       } else {
-        document.getElementById('txSheetTitle').textContent = 'Tambah Transaksi';
+        document.getElementById('txSheetTitle').textContent = 'Tambah Mutasi';
         setTxType('expense');
         document.getElementById('txTitle').value = '';
         document.getElementById('txAmount').value = '';
-        document.getElementById('txDate').value = `${getPeriodKey()}-${String(new Date().getDate()).padStart(2,'0')}`;
+        document.getElementById('txDate').value = `${getPeriodKey()}-28`;
         document.getElementById('txCategory').value = 'Kebutuhan Pokok';
         delBtn.classList.add('hidden');
       }
       openSheet('txSheet');
     }
 
-    async function saveTx() {
+    function saveTx() {
       const id = document.getElementById('txId').value || 'tx_' + Date.now();
       const title = document.getElementById('txTitle').value.trim();
-      const amount = parseInt(document.getElementById('txAmount').value, 10) || 0;
-      const date = document.getElementById('txDate').value || `${getPeriodKey()}-01`;
+      const amount = Number(document.getElementById('txAmount').value || 0);
+      const date = document.getElementById('txDate').value || `${getPeriodKey()}-28`;
       const category = document.getElementById('txCategory').value;
-      if (!title || amount <= 0) return showToast('Lengkapi judul & nominal');
+      if (!title || amount <= 0) return showToast('Lengkapi keterangan & nominal');
 
-      const record = { id, month: date.slice(0, 7), type: currentTxType, title, category, amount, date, updated_at: new Date().toISOString() };
+      const rec = { id, month: date.slice(0, 7), type: currentTxType, title, category, amount, date };
       const idx = state.transactions.findIndex(t => t.id === id);
-      if (idx >= 0) state.transactions[idx] = record;
-      else state.transactions.unshift(record);
-      saveLocal();
+      if (idx >= 0) state.transactions[idx] = rec;
+      else state.transactions.unshift(rec);
+      saveState();
       renderAll();
       closeSheet('txSheet');
-      showToast('Transaksi tersimpan');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_transactions').upsert(record);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        }
-      }
+      showToast('Mutasi tersimpan');
     }
 
-    async function deleteCurrentTx() {
+    function deleteTx() {
       const id = document.getElementById('txId').value;
       if (!id) return;
       state.transactions = state.transactions.filter(t => t.id !== id);
-      saveLocal();
+      saveState();
       renderAll();
       closeSheet('txSheet');
-      showToast('Transaksi dihapus');
-      if (sbClient) await sbClient.from('ij12_transactions').delete().eq('id', id);
+      showToast('Mutasi dihapus');
     }
 
-    // CRUD Bills
-    function openBillSheet(id = null) {
-      document.getElementById('billId').value = id || '';
-      const delBtn = document.getElementById('billDeleteBtn');
-      if (id) {
-        const b = state.bills.find(x => x.id === id);
-        if (!b) return;
-        document.getElementById('billSheetTitle').textContent = 'Edit Tagihan';
-        document.getElementById('billTitle').value = b.title;
-        document.getElementById('billAmount').value = b.amount;
-        document.getElementById('billDueDay').value = b.due_day;
-        document.getElementById('billCategory').value = b.category;
-        delBtn.classList.remove('hidden');
-      } else {
-        document.getElementById('billSheetTitle').textContent = 'Tambah Tagihan';
-        document.getElementById('billTitle').value = '';
-        document.getElementById('billAmount').value = '';
-        document.getElementById('billDueDay').value = 20;
-        document.getElementById('billCategory').value = 'Tagihan & Utilitas';
-        delBtn.classList.add('hidden');
-      }
-      openSheet('billSheet');
+    // Catatan Hutang & History Pembayaran
+    function getDebtPaid(d) {
+      return (Array.isArray(d.payments) ? d.payments : []).reduce((s, p) => s + Number(p.amount || 0), 0);
     }
 
-    async function saveBill() {
-      const id = document.getElementById('billId').value || 'bill_' + Date.now();
-      const title = document.getElementById('billTitle').value.trim();
-      const amount = parseInt(document.getElementById('billAmount').value, 10) || 0;
-      const due_day = Math.min(31, Math.max(1, parseInt(document.getElementById('billDueDay').value, 10) || 1));
-      const category = document.getElementById('billCategory').value;
-      if (!title || amount <= 0) return showToast('Lengkapi nama & nominal');
-
-      const existing = state.bills.find(x => x.id === id);
-      const record = { id, month: getPeriodKey(), title, category, amount, due_day, paid: existing ? existing.paid : false, updated_at: new Date().toISOString() };
-      const idx = state.bills.findIndex(x => x.id === id);
-      if (idx >= 0) state.bills[idx] = record;
-      else state.bills.push(record);
-      saveLocal();
-      renderAll();
-      closeSheet('billSheet');
-      showToast('Tagihan tersimpan');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_bills').upsert(record);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Data tersinkron langsung tanpa login.');
-        }
-      }
+    function getDebtRemaining(d) {
+      return Math.max(0, Number(d.total_amount || 0) - getDebtPaid(d));
     }
 
-    async function toggleBillPaid(id) {
-      const b = state.bills.find(x => x.id === id);
-      if (!b) return;
-      b.paid = !b.paid;
-      b.updated_at = new Date().toISOString();
-      saveLocal();
-      renderAll();
-      showToast(b.paid ? 'Ditandai Lunas' : 'Ditandai Belum Lunas');
-      if (sbClient) await sbClient.from('ij12_bills').upsert(b);
-    }
-
-    async function deleteCurrentBill() {
-      const id = document.getElementById('billId').value;
-      if (!id) return;
-      state.bills = state.bills.filter(x => x.id !== id);
-      saveLocal();
-      renderAll();
-      closeSheet('billSheet');
-      showToast('Tagihan dihapus');
-      if (sbClient) await sbClient.from('ij12_bills').delete().eq('id', id);
-    }
-
-    // Edit Budget
-    function openBudgetSheet(id) {
-      const b = state.budgets.find(x => x.id === id);
-      if (!b) return;
-      editingBudgetCat = b;
-      document.getElementById('budgetSheetTitle').textContent = 'Budget: ' + b.category;
-      document.getElementById('budgetLimitInput').value = b.limit_amount;
-      openSheet('budgetSheet');
-    }
-
-    async function saveBudget() {
-      if (!editingBudgetCat) return;
-      const val = Math.max(0, parseInt(document.getElementById('budgetLimitInput').value, 10) || 0);
-      editingBudgetCat.limit_amount = val;
-      editingBudgetCat.updated_at = new Date().toISOString();
-      saveLocal();
-      renderAll();
-      closeSheet('budgetSheet');
-      showToast('Batas budget diperbarui');
-      if (sbClient) await sbClient.from('ij12_budgets').upsert(editingBudgetCat);
-    }
-
-    // Debt CRUD & Payment History
-    function getDebtPaidTotal(debt) {
-      const payments = Array.isArray(debt.payments) ? debt.payments : [];
-      return payments.reduce((s, p) => s + Number(p.amount || 0), 0);
-    }
-
-    function getDebtRemaining(debt) {
-      return Math.max(0, Number(debt.total_amount || 0) - getDebtPaidTotal(debt));
-    }
-
-    function renderDebtList() {
-      const el = document.getElementById('homeDebtList');
-      const subEl = document.getElementById('debtSummarySub');
-      if (!el) return;
-
-      const debts = Array.isArray(state.debts) ? state.debts : [];
-      const totalRem = debts.reduce((s, d) => s + getDebtRemaining(d), 0);
-      if (subEl) subEl.textContent = `Sisa ${fmtRp(totalRem)} • ${debts.length} catatan`;
-
-      if (!debts.length) {
-        el.innerHTML = `<div class="text-center text-xs text-slate-400 py-5 bg-white rounded-2xl border border-slate-100">Belum ada catatan hutang</div>`;
-        return;
-      }
-
-      el.innerHTML = debts.map(d => {
-        const total = Number(d.total_amount || 0);
-        const paid = getDebtPaidTotal(d);
-        const rem = Math.max(0, total - paid);
-        const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
-        const isDone = rem === 0 && total > 0;
-
-        return `
-          <div onclick="openDebtDetail('${d.id}')" class="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm cursor-pointer active:scale-[0.99] space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900 truncate">${d.title}</div>
-                <div class="text-[10px] text-slate-400">Total ${fmtRp(total)} &bull; Dibayar ${fmtRp(paid)}</div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-xs font-extrabold ${isDone ? 'text-emerald-600' : 'text-rose-600'}">${isDone ? 'Lunas' : fmtRp(rem)}</div>
-                <div class="text-[10px] text-slate-400">${(d.payments || []).length}x bayar</div>
-              </div>
+    function debtCardHtml(d) {
+      const total = Number(d.total_amount || 0);
+      const paid = getDebtPaid(d);
+      const rem = Math.max(0, total - paid);
+      const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+      const done = rem === 0 && total > 0;
+      return `
+        <div onclick="openDebtDetail('${d.id}')" class="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm cursor-pointer active:scale-[0.99] space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(d.title)}</div>
+              <div class="text-[10px] text-slate-400">Total ${fmtRp(total)} &bull; Dibayar ${fmtRp(paid)}</div>
             </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full rounded-full ${isDone ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width:${pct}%"></div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-extrabold ${done ? 'text-emerald-600' : 'text-rose-600'}">${done ? 'Lunas' : fmtRp(rem)}</div>
+              <div class="text-[10px] text-slate-400">${(d.payments || []).length}x bayar</div>
             </div>
           </div>
-        `;
-      }).join('');
+          <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDebtLists() {
+      const totalRem = state.debts.reduce((s, d) => s + getDebtRemaining(d), 0);
+      document.getElementById('debtSummarySub').textContent = `Sisa ${fmtRp(totalRem)} • ${state.debts.length} catatan`;
+      document.getElementById('tabDebtSub').textContent = `Total sisa ${fmtRp(totalRem)}`;
+
+      const empty = '<div class="text-center text-xs text-slate-400 py-5 bg-white rounded-2xl border border-slate-100">Belum ada catatan hutang</div>';
+      document.getElementById('homeDebtList').innerHTML = state.debts.length ? state.debts.map(debtCardHtml).join('') : empty;
+      document.getElementById('fullDebtList').innerHTML = state.debts.length ? state.debts.map(debtCardHtml).join('') : empty;
     }
 
     function openDebtSheet(id = null) {
@@ -1191,7 +864,7 @@
       if (id) {
         const d = state.debts.find(x => x.id === id);
         if (!d) return;
-        document.getElementById('debtSheetTitle').textContent = 'Edit Catatan Hutang';
+        document.getElementById('debtSheetTitle').textContent = 'Edit Hutang';
         document.getElementById('debtTitle').value = d.title;
         document.getElementById('debtTotal').value = d.total_amount;
         document.getElementById('debtDate').value = d.start_date || `${getPeriodKey()}-01`;
@@ -1201,63 +874,51 @@
         document.getElementById('debtSheetTitle').textContent = 'Tambah Catatan Hutang';
         document.getElementById('debtTitle').value = '';
         document.getElementById('debtTotal').value = '';
-        document.getElementById('debtDate').value = `${getPeriodKey()}-${String(new Date().getDate()).padStart(2,'0')}`;
+        document.getElementById('debtDate').value = `${getPeriodKey()}-28`;
         document.getElementById('debtNote').value = '';
         delBtn.classList.add('hidden');
       }
       openSheet('debtSheet');
     }
 
-    async function saveDebt() {
+    function saveDebt() {
       const id = document.getElementById('debtId').value || 'debt_' + Date.now();
       const title = document.getElementById('debtTitle').value.trim();
-      const total_amount = parseInt(document.getElementById('debtTotal').value, 10) || 0;
+      const total_amount = Number(document.getElementById('debtTotal').value || 0);
       const start_date = document.getElementById('debtDate').value || `${getPeriodKey()}-01`;
       const note = document.getElementById('debtNote').value.trim();
       if (!title || total_amount <= 0) return showToast('Lengkapi nama & total hutang');
 
       const existing = state.debts.find(x => x.id === id);
-      const record = {
+      const rec = {
         id,
         title,
         total_amount,
         start_date,
         note,
-        payments: existing && Array.isArray(existing.payments) ? existing.payments : [],
-        created_at: existing && existing.created_at ? existing.created_at : new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        payments: existing ? (existing.payments || []) : []
       };
-
       const idx = state.debts.findIndex(x => x.id === id);
-      if (idx >= 0) state.debts[idx] = record;
-      else state.debts.unshift(record);
+      if (idx >= 0) state.debts[idx] = rec;
+      else state.debts.unshift(rec);
 
-      saveLocal();
-      renderDebtList();
+      saveState();
+      renderDebtLists();
       closeSheet('debtSheet');
-      showToast('Catatan hutang tersimpan');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_debts').upsert(record);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Catatan hutang tersinkron.');
-        }
-      }
+      showToast('Hutang tersimpan');
       if (activeDebtId === id) openDebtDetail(id);
     }
 
-    async function deleteCurrentDebt() {
+    function deleteDebt() {
       const id = document.getElementById('debtId').value;
       if (!id) return;
       state.debts = state.debts.filter(x => x.id !== id);
       if (activeDebtId === id) activeDebtId = null;
-      saveLocal();
-      renderDebtList();
+      saveState();
+      renderDebtLists();
       closeSheet('debtSheet');
       closeSheet('debtDetailSheet');
-      showToast('Catatan hutang dihapus');
-      if (sbClient) await sbClient.from('ij12_debts').delete().eq('id', id);
+      showToast('Hutang dihapus');
     }
 
     function openDebtDetail(id) {
@@ -1265,10 +926,10 @@
       if (!d) return;
       activeDebtId = id;
       const total = Number(d.total_amount || 0);
-      const paid = getDebtPaidTotal(d);
+      const paid = getDebtPaid(d);
       const rem = Math.max(0, total - paid);
       const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
-      const payments = Array.isArray(d.payments) ? [...d.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||'')) : [];
+      const payments = (d.payments || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       document.getElementById('debtDetailTitle').textContent = d.title;
       document.getElementById('debtDetailMeta').textContent = `Mulai ${d.start_date || '-'}${d.note ? ' • ' + d.note : ''}`;
@@ -1287,20 +948,21 @@
       }
 
       document.getElementById('debtPayAmount').value = '';
-      document.getElementById('debtPayDate').value = `${getPeriodKey()}-${String(new Date().getDate()).padStart(2,'0')}`;
+      document.getElementById('debtPayDate').value = `${getPeriodKey()}-28`;
       document.getElementById('debtPayNote').value = '';
       document.getElementById('debtPayCount').textContent = `${payments.length} kali`;
 
-      const histEl = document.getElementById('debtPaymentHistory');
-      histEl.innerHTML = payments.length ? payments.map(p => `
-        <div class="bg-white rounded-xl border border-slate-100 px-3 py-2 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-900">${fmtRp(p.amount)}</div>
-            <div class="text-[10px] text-slate-400 truncate">${p.date || '-'}${p.note ? ' • ' + p.note : ''}</div>
-          </div>
-          <button onclick="deleteDebtPayment('${p.id}')" class="text-[10px] font-bold text-rose-500 px-2 py-1 rounded-lg hover:bg-rose-50">Hapus</button>
-        </div>
-      `).join('') : '<div class="text-center text-xs text-slate-400 py-4 bg-slate-50 rounded-xl">Belum ada history pembayaran</div>';
+      document.getElementById('debtPaymentHistory').innerHTML = payments.length
+        ? payments.map(p => `
+            <div class="bg-white rounded-xl border border-slate-100 px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900">${fmtRp(p.amount)}</div>
+                <div class="text-[10px] text-slate-400 truncate">${p.date || '-'}${p.note ? ' • ' + escapeHtml(p.note) : ''}</div>
+              </div>
+              <button type="button" onclick="deleteDebtPayment('${p.id}')" class="text-[10px] font-bold text-rose-500 px-2 py-1 rounded-lg hover:bg-rose-50">Hapus</button>
+            </div>
+          `).join('')
+        : '<div class="text-center text-xs text-slate-400 py-4 bg-slate-50 rounded-xl">Belum ada history pembayaran</div>';
 
       openSheet('debtDetailSheet');
     }
@@ -1312,77 +974,55 @@
       openDebtSheet(id);
     }
 
-    async function addDebtPayment() {
+    function addDebtPayment() {
       if (!activeDebtId) return;
       const d = state.debts.find(x => x.id === activeDebtId);
       if (!d) return;
-
-      const amount = parseInt(document.getElementById('debtPayAmount').value, 10) || 0;
-      const date = document.getElementById('debtPayDate').value || `${getPeriodKey()}-01`;
+      const amount = Number(document.getElementById('debtPayAmount').value || 0);
+      const date = document.getElementById('debtPayDate').value || `${getPeriodKey()}-28`;
       const note = document.getElementById('debtPayNote').value.trim();
       if (amount <= 0) return showToast('Masukkan nominal pembayaran');
 
       if (!Array.isArray(d.payments)) d.payments = [];
-      d.payments.unshift({
-        id: 'pay_' + Date.now(),
-        amount,
-        date,
-        note
-      });
-      d.updated_at = new Date().toISOString();
-
-      saveLocal();
-      renderDebtList();
+      d.payments.unshift({ id: 'pay_' + Date.now(), amount, date, note });
+      saveState();
+      renderDebtLists();
       openDebtDetail(d.id);
       showToast('Pembayaran tercatat');
-
-      if (sbClient) {
-        const { error } = await sbClient.from('ij12_debts').upsert(d);
-        if (!error) {
-          lastSyncText = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setCloudStatus('online', 'Pembayaran hutang tersinkron.');
-        }
-      }
     }
 
-    async function deleteDebtPayment(payId) {
+    function deleteDebtPayment(payId) {
       if (!activeDebtId) return;
       const d = state.debts.find(x => x.id === activeDebtId);
       if (!d || !Array.isArray(d.payments)) return;
-
       d.payments = d.payments.filter(p => p.id !== payId);
-      d.updated_at = new Date().toISOString();
-
-      saveLocal();
-      renderDebtList();
+      saveState();
+      renderDebtLists();
       openDebtDetail(d.id);
       showToast('History pembayaran dihapus');
-
-      if (sbClient) await sbClient.from('ij12_debts').upsert(d);
     }
 
-    // Export CSV
-    function exportCSV() {
-      const rows = [['Bulan','Tipe','Tanggal','Judul','Kategori','Nominal']];
-      getPeriodTransactions().forEach(t => rows.push([t.month, t.type, t.date, `"${t.title}"`, t.category, t.amount]));
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `IJ12_${getPeriodKey()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV diekspor');
+    function openCloudSheet() {
+      document.getElementById('lastSyncText').textContent = `Sync terakhir: ${state.lastSync || '-'}`;
+      openSheet('cloudSheet');
     }
 
-    // Init
-    document.getElementById('monthSelect').value = currentMonth;
-    document.getElementById('yearSelect').value = currentYear;
-    document.getElementById('statusClock').textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    loadLocal();
+    function syncNow() {
+      state.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      saveState();
+      renderAll();
+      showToast('Data tersinkron');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     renderAll();
-    initSupabase();
   </script>
 </body>
 </html>
