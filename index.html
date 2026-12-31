@@ -115,6 +115,38 @@
     .drag-handle:active {
       cursor: grabbing;
     }
+    .rp-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      padding: 0 0.75rem;
+      transition: border-color 0.15s ease;
+    }
+    .rp-input-wrap:focus-within {
+      border-color: #6366f1;
+    }
+    .rp-input-wrap.is-muted {
+      background: #f8fafc;
+    }
+    .rp-prefix {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #64748b;
+      margin-right: 0.375rem;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .rp-input-wrap input.rp-currency-input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font-weight: 700;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -386,7 +418,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="text-[11px] font-semibold text-slate-500">Nominal (Rp)</label>
-            <input id="txAmount" type="number" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
+            <div class="rp-input-wrap mt-1"><span class="rp-prefix">Rp</span><input id="txAmount" type="text" inputmode="numeric" data-currency="true" placeholder="0" class="rp-currency-input py-2 text-xs" /></div>
           </div>
           <div>
             <label class="text-[11px] font-semibold text-slate-500">Tanggal</label>
@@ -428,7 +460,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="text-[11px] font-semibold text-slate-500">Nominal (Rp)</label>
-            <input id="billAmount" type="number" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
+            <div class="rp-input-wrap mt-1"><span class="rp-prefix">Rp</span><input id="billAmount" type="text" inputmode="numeric" data-currency="true" placeholder="0" class="rp-currency-input py-2 text-xs" /></div>
           </div>
           <div>
             <label class="text-[11px] font-semibold text-slate-500">Tgl Jatuh Tempo</label>
@@ -466,9 +498,9 @@
         </div>
         <div>
           <label class="text-[11px] font-semibold text-slate-500">Batas Maksimal per Bulan (Rp)</label>
-          <div class="flex items-center border border-slate-200 rounded-xl px-3 py-2.5 mt-1.5 bg-slate-50">
-            <span class="text-xs font-bold text-slate-400 mr-2">Rp</span>
-            <input id="budgetLimitInput" type="number" class="w-full bg-transparent text-sm font-extrabold text-slate-900 outline-none" />
+          <div class="rp-input-wrap is-muted mt-1.5">
+            <span class="rp-prefix text-sm text-slate-400">Rp</span>
+            <input id="budgetLimitInput" type="text" inputmode="numeric" data-currency="true" placeholder="0" class="rp-currency-input py-2.5 text-sm font-extrabold" />
           </div>
           <p id="budgetDetailHint" class="hidden text-[10px] text-indigo-600 font-medium mt-1">Otomatis terisi dari total rincian detail di bawah.</p>
         </div>
@@ -508,7 +540,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="text-[11px] font-semibold text-slate-500">Total Hutang Awal (Rp)</label>
-            <input id="debtTotal" type="number" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
+            <div class="rp-input-wrap mt-1"><span class="rp-prefix">Rp</span><input id="debtTotal" type="text" inputmode="numeric" data-currency="true" placeholder="0" class="rp-currency-input py-2 text-xs" /></div>
           </div>
           <div>
             <label class="text-[11px] font-semibold text-slate-500">Tanggal Mulai</label>
@@ -566,7 +598,7 @@
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
           <div class="text-xs font-bold text-slate-800">Catat Pembayaran</div>
           <div class="grid grid-cols-2 gap-2">
-            <input id="debtPayAmount" type="number" placeholder="Nominal bayar (Rp)" class="border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
+            <div class="rp-input-wrap"><span class="rp-prefix">Rp</span><input id="debtPayAmount" type="text" inputmode="numeric" data-currency="true" placeholder="0" class="rp-currency-input py-2 text-xs" /></div>
             <input id="debtPayDate" type="date" class="border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500" />
           </div>
           <div class="flex gap-2">
@@ -600,12 +632,12 @@
 
         <div>
           <label class="text-[11px] font-semibold text-slate-500">Sisa Uang (Rp)</label>
-          <input id="calcRemainingMoney" type="number" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
+          <div class="rp-input-wrap mt-1"><span class="rp-prefix">Rp</span><input id="calcRemainingMoney" type="text" inputmode="numeric" data-currency="true" placeholder="0" class="rp-currency-input py-2 text-xs" /></div>
         </div>
 
         <div>
           <label class="text-[11px] font-semibold text-slate-500">Tabungan (Rp)</label>
-          <input id="calcSavings" type="number" placeholder="0" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500" />
+          <div class="rp-input-wrap mt-1"><span class="rp-prefix">Rp</span><input id="calcSavings" type="text" inputmode="numeric" data-currency="true" placeholder="0" class="rp-currency-input py-2 text-xs" /></div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -703,6 +735,42 @@
       budgets: [...DEFAULT_BUDGETS],
       debts: []
     };
+
+    function parseCurrency(val) {
+      const digits = String(val ?? '').replace(/[^0-9-]/g, '');
+      const parsed = parseInt(digits, 10);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function formatDots(val) {
+      const num = parseCurrency(val);
+      if (!num && String(val ?? '').trim() === '') return '';
+      return Math.abs(num).toLocaleString('id-ID');
+    }
+
+    function setCurrencyInputValue(inputOrId, amount) {
+      const el = typeof inputOrId === 'string' ? document.getElementById(inputOrId) : inputOrId;
+      if (!el) return;
+      const n = Number(amount || 0);
+      el.value = n > 0 ? Math.round(n).toLocaleString('id-ID') : (amount === '' ? '' : '0');
+    }
+
+    function handleCurrencyInput(input) {
+      if (!input) return;
+      const digits = input.value.replace(/[^0-9]/g, '');
+      if (!digits) {
+        input.value = '';
+        return;
+      }
+      input.value = parseInt(digits, 10).toLocaleString('id-ID');
+    }
+
+    document.addEventListener('input', (e) => {
+      const target = e.target;
+      if (target && target.matches && target.matches('input[data-currency="true"]')) {
+        handleCurrencyInput(target);
+      }
+    });
 
     function getPeriodKey() {
       return `${currentYear}-${currentMonth}`;
@@ -1248,7 +1316,7 @@
         document.getElementById('txSheetTitle').textContent = 'Edit Transaksi';
         setTxType(tx.type);
         document.getElementById('txTitle').value = tx.title;
-        document.getElementById('txAmount').value = tx.amount;
+        setCurrencyInputValue('txAmount', tx.amount);
         document.getElementById('txDate').value = tx.date;
         document.getElementById('txCategory').value = tx.category;
         delBtn.classList.remove('hidden');
@@ -1256,7 +1324,7 @@
         document.getElementById('txSheetTitle').textContent = 'Tambah Transaksi';
         setTxType('expense');
         document.getElementById('txTitle').value = '';
-        document.getElementById('txAmount').value = '';
+        setCurrencyInputValue('txAmount', '');
         document.getElementById('txDate').value = `${getPeriodKey()}-${String(new Date().getDate()).padStart(2,'0')}`;
         document.getElementById('txCategory').value = 'Kebutuhan Pokok';
         delBtn.classList.add('hidden');
@@ -1268,7 +1336,7 @@
       if (!ensureOnline()) return;
       const id = document.getElementById('txId').value || 'tx_' + Date.now();
       const title = document.getElementById('txTitle').value.trim();
-      const amount = parseInt(document.getElementById('txAmount').value, 10) || 0;
+      const amount = parseCurrency(document.getElementById('txAmount').value);
       const date = document.getElementById('txDate').value || `${getPeriodKey()}-01`;
       const category = document.getElementById('txCategory').value;
       if (!title || amount <= 0) return showToast('Lengkapi judul & nominal');
@@ -1309,14 +1377,14 @@
         if (!b) return;
         document.getElementById('billSheetTitle').textContent = 'Edit Tagihan';
         document.getElementById('billTitle').value = b.title;
-        document.getElementById('billAmount').value = b.amount;
+        setCurrencyInputValue('billAmount', b.amount);
         document.getElementById('billDueDay').value = b.due_day;
         document.getElementById('billCategory').value = b.category;
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('billSheetTitle').textContent = 'Tambah Tagihan';
         document.getElementById('billTitle').value = '';
-        document.getElementById('billAmount').value = '';
+        setCurrencyInputValue('billAmount', '');
         document.getElementById('billDueDay').value = 20;
         document.getElementById('billCategory').value = 'Tagihan & Utilitas';
         delBtn.classList.add('hidden');
@@ -1328,7 +1396,7 @@
       if (!ensureOnline()) return;
       const id = document.getElementById('billId').value || 'bill_' + Date.now();
       const title = document.getElementById('billTitle').value.trim();
-      const amount = parseInt(document.getElementById('billAmount').value, 10) || 0;
+      const amount = parseCurrency(document.getElementById('billAmount').value);
       const due_day = Math.min(31, Math.max(1, parseInt(document.getElementById('billDueDay').value, 10) || 1));
       const category = document.getElementById('billCategory').value;
       if (!title || amount <= 0) return showToast('Lengkapi nama & nominal');
@@ -1398,7 +1466,7 @@
       el.innerHTML = rows.map((r, idx) => `
         <div class="budget-detail-row flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-2" data-idx="${idx}">
           <input type="text" value="${(r.name || '').replace(/"/g, '&quot;')}" placeholder="Nama detail" oninput="syncBudgetLimitFromDetails(true)" class="detail-name flex-1 min-w-0 text-xs bg-transparent outline-none px-1" />
-          <input type="number" value="${Number(r.amount || 0) || ''}" placeholder="Nominal" oninput="syncBudgetLimitFromDetails(true)" class="detail-amount w-24 text-xs font-bold text-right bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 outline-none focus:border-indigo-500" />
+          <div class="rp-input-wrap is-muted w-28 px-2 py-1 rounded-lg"><span class="rp-prefix text-[11px] mr-1">Rp</span><input type="text" inputmode="numeric" data-currency="true" value="${Number(r.amount || 0) ? formatDots(r.amount) : ''}" placeholder="0" oninput="handleCurrencyInput(this); syncBudgetLimitFromDetails(true)" class="detail-amount rp-currency-input text-xs text-right" /></div>
           <button type="button" onclick="removeBudgetDetailRow(${idx})" title="Hapus detail" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center text-xs font-bold shrink-0">&times;</button>
         </div>
       `).join('');
@@ -1409,7 +1477,7 @@
       const rows = [];
       document.querySelectorAll('#budgetDetailsList .budget-detail-row').forEach(row => {
         const name = row.querySelector('.detail-name').value.trim();
-        const amount = Math.max(0, parseInt(row.querySelector('.detail-amount').value, 10) || 0);
+        const amount = Math.max(0, parseCurrency(row.querySelector('.detail-amount').value));
         if (name || amount > 0) {
           rows.push({ name: name || 'Detail', amount });
         }
@@ -1428,7 +1496,7 @@
       }
       const rows = collectBudgetDetailRows();
       const total = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
-      input.value = total;
+      setCurrencyInputValue(input, total);
       input.readOnly = true;
       input.classList.add('opacity-80');
       hint.classList.remove('hidden');
@@ -1447,7 +1515,7 @@
       current.splice(idx, 1);
       renderBudgetDetailRows(current);
       if (!current.length) {
-        document.getElementById('budgetLimitInput').value = editingBudgetCat ? (editingBudgetCat.limit_amount || 0) : 0;
+        setCurrencyInputValue('budgetLimitInput', editingBudgetCat ? (editingBudgetCat.limit_amount || 0) : 0);
       }
     }
 
@@ -1484,7 +1552,7 @@
         idInput.value = b.id;
         catInput.value = b.category;
         document.getElementById('budgetSheetTitle').textContent = 'Edit Kategori: ' + b.category;
-        document.getElementById('budgetLimitInput').value = b.limit_amount;
+        setCurrencyInputValue('budgetLimitInput', b.limit_amount);
         delBtn.classList.remove('hidden');
         renderBudgetDetailRows(getBudgetDetails(b));
       } else {
@@ -1492,7 +1560,7 @@
         idInput.value = '';
         catInput.value = '';
         document.getElementById('budgetSheetTitle').textContent = 'Tambah Kategori Budget';
-        document.getElementById('budgetLimitInput').value = 0;
+        setCurrencyInputValue('budgetLimitInput', 0);
         delBtn.classList.add('hidden');
         renderBudgetDetailRows([]);
       }
@@ -1509,7 +1577,7 @@
       const details = collectBudgetDetailRows();
       const val = rows.length > 0
         ? details.reduce((s, r) => s + Number(r.amount || 0), 0)
-        : Math.max(0, parseInt(document.getElementById('budgetLimitInput').value, 10) || 0);
+        : Math.max(0, parseCurrency(document.getElementById('budgetLimitInput').value));
 
       const record = {
         id,
@@ -1613,14 +1681,14 @@
         if (!d) return;
         document.getElementById('debtSheetTitle').textContent = 'Edit Catatan Hutang';
         document.getElementById('debtTitle').value = d.title;
-        document.getElementById('debtTotal').value = d.total_amount;
+        setCurrencyInputValue('debtTotal', d.total_amount);
         document.getElementById('debtDate').value = d.start_date || `${getPeriodKey()}-01`;
         document.getElementById('debtNote').value = d.note || '';
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('debtSheetTitle').textContent = 'Tambah Catatan Hutang';
         document.getElementById('debtTitle').value = '';
-        document.getElementById('debtTotal').value = '';
+        setCurrencyInputValue('debtTotal', '');
         document.getElementById('debtDate').value = `${getPeriodKey()}-${String(new Date().getDate()).padStart(2,'0')}`;
         document.getElementById('debtNote').value = '';
         delBtn.classList.add('hidden');
@@ -1632,7 +1700,7 @@
       if (!ensureOnline()) return;
       const id = document.getElementById('debtId').value || 'debt_' + Date.now();
       const title = document.getElementById('debtTitle').value.trim();
-      const total_amount = parseInt(document.getElementById('debtTotal').value, 10) || 0;
+      const total_amount = parseCurrency(document.getElementById('debtTotal').value);
       const start_date = document.getElementById('debtDate').value || `${getPeriodKey()}-01`;
       const note = document.getElementById('debtNote').value.trim();
       if (!title || total_amount <= 0) return showToast('Lengkapi nama & total hutang');
@@ -1703,7 +1771,7 @@
         st.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200';
       }
 
-      document.getElementById('debtPayAmount').value = '';
+      setCurrencyInputValue('debtPayAmount', '');
       document.getElementById('debtPayDate').value = `${getPeriodKey()}-${String(new Date().getDate()).padStart(2,'0')}`;
       document.getElementById('debtPayNote').value = '';
       document.getElementById('debtPayCount').textContent = `${payments.length} kali`;
@@ -1734,7 +1802,7 @@
       const d = state.debts.find(x => x.id === activeDebtId);
       if (!d) return;
 
-      const amount = parseInt(document.getElementById('debtPayAmount').value, 10) || 0;
+      const amount = parseCurrency(document.getElementById('debtPayAmount').value);
       const date = document.getElementById('debtPayDate').value || `${getPeriodKey()}-01`;
       const note = document.getElementById('debtPayNote').value.trim();
       if (amount <= 0) return showToast('Masukkan nominal pembayaran');
@@ -1792,8 +1860,8 @@
       const lastDay = new Date(y, m, 0).getDate();
       const defaultEnd = `${currentYear}-${currentMonth}-${String(lastDay).padStart(2, '0')}`;
 
-      document.getElementById('calcRemainingMoney').value = Math.max(0, balance);
-      if (!document.getElementById('calcSavings').value) document.getElementById('calcSavings').value = 0;
+      setCurrencyInputValue('calcRemainingMoney', Math.max(0, balance));
+      if (!parseCurrency(document.getElementById('calcSavings').value)) setCurrencyInputValue('calcSavings', 0);
       document.getElementById('calcStartDate').value = defaultStart;
       document.getElementById('calcEndDate').value = defaultEnd;
       document.getElementById('calcResultBox').classList.add('hidden');
@@ -1801,8 +1869,8 @@
     }
 
     function calculateDailyBudget() {
-      const sisaUang = parseFloat(document.getElementById('calcRemainingMoney').value) || 0;
-      const tabungan = parseFloat(document.getElementById('calcSavings').value) || 0;
+      const sisaUang = parseCurrency(document.getElementById('calcRemainingMoney').value);
+      const tabungan = parseCurrency(document.getElementById('calcSavings').value);
       const startStr = document.getElementById('calcStartDate').value;
       const endStr = document.getElementById('calcEndDate').value;
 
